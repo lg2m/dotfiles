@@ -22,7 +22,6 @@
 
   home.packages = with pkgs; [
     age
-    difftastic
     dua
     fd
     glow

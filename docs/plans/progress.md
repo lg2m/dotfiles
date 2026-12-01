@@ -112,3 +112,24 @@ nested Hyprland that loaded hyprspace and toggled game mode on/off.
 
 Not adopted: `hypr-dynamic-cursors` (fails to build against Hyprland 0.57 in
 nixpkgs), cliphist (vicinae owns clipboard history), Noctalia/DMS (eww kept).
+
+## AI tooling by vendor (2026-12-01)
+
+`modules/home/common/ai/` is grouped by vendor; every client has its own
+`enable` (and `package`) option. Verified with `just check`, `nvd diff` on
+thor, and a zero-package-change `nvd diff` on mimir and syn0201.
+
+| Option | Tool |
+|--------|------|
+| `my.ai.anthropic.claude-code` | Claude Code |
+| `my.ai.google.antigravity.{app,cli}` | Antigravity (`antigravity-hub`) and `agy` |
+| `my.ai.oai.{codex,desktop,dots}` | Codex CLI; ChatGPT app (nixpkgs `chatgpt`); dots = autostart ChatGPT so a dot can reach this computer |
+| `my.ai.opencode.{terminal,desktop}` | OpenCode TUI and desktop app; both share `~/.config/opencode` |
+| `my.ai.xai.{grok-build,bot}` | Grok Build CLI; Grok Bot app (`pkgs/by-name/grok-bot`, AppImage) |
+| `my.ai.pi` | Pi coding agent |
+
+- Removed: `qq`, `stremio-fixed` and the `my.media` module (it only held
+  Stremio), and the `codex-desktop-linux` flake input. That input dated from
+  before nixpkgs `chatgpt` supported Linux (2026-10-11).
+- jjui moved from `my.cli.dev` to `my.vcs.jj.jjui.enable` (on by default when jj is on).
+- The duplicate `difftastic` was dropped from `profiles/home/base.nix`; the git module installs it.

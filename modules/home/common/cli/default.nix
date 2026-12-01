@@ -14,7 +14,7 @@ in
   options.my.cli = {
     enable = lib.mkEnableOption "modern CLI tooling (atuin, carapace, television, nix-index/comma, btop, ...)";
 
-    dev = lib.mkEnableOption "developer TUIs (jjui, serie, tuicr, lazydocker, dive, slumber, abtop)";
+    dev = lib.mkEnableOption "developer TUIs (serie, tuicr, lazydocker, dive, slumber, abtop)";
   };
 
   config = lib.mkIf cfg.enable (
@@ -166,8 +166,6 @@ in
       })
 
       (lib.mkIf cfg.dev {
-        programs.jjui.enable = lib.mkIf config.my.vcs.jj.enable true;
-
         home.packages =
           with pkgs;
           [

@@ -9,7 +9,7 @@
 
   my = {
     ai = {
-      openai.codex.enable = true;
+      oai.codex.enable = true;
       pi.enable = true;
     };
     browser.enable = true;

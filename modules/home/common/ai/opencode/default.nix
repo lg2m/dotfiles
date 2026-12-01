@@ -32,12 +32,23 @@ let
 in
 {
   options.my.ai.opencode = {
-    enable = lib.mkEnableOption "OpenCode AI coding assistant";
+    terminal = {
+      enable = lib.mkEnableOption "OpenCode terminal client (`opencode`)";
+      package = lib.mkPackageOption pkgs "opencode" { };
+    };
+
+    desktop = {
+      enable = lib.mkEnableOption "OpenCode desktop app";
+      package = lib.mkPackageOption pkgs "opencode-desktop" { };
+    };
   };
 
-  config = lib.mkIf cfg.enable {
+  # Both clients read ~/.config/opencode, so it is written when either is
+  # enabled; programs.opencode only installs the terminal client.
+  config = lib.mkIf (cfg.terminal.enable || cfg.desktop.enable) {
     programs.opencode = {
       enable = true;
+      package = if cfg.terminal.enable then cfg.terminal.package else null;
       themes = {
         rose-pine = roseTheme;
       };
@@ -85,6 +96,6 @@ in
       };
     };
 
-    home.packages = with pkgs; [ bun ];
+    home.packages = [ pkgs.bun ] ++ lib.optional cfg.desktop.enable cfg.desktop.package;
   };
 }

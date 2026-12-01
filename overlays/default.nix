@@ -13,7 +13,7 @@
 final: prev:
 let
   inherit (prev) lib;
-  inherit (prev.stdenv.hostPlatform) system isLinux;
+  inherit (prev.stdenv.hostPlatform) system;
   byName = ../pkgs/by-name;
   local = lib.mapAttrs (
     name: _:
@@ -27,7 +27,4 @@ in
 local
 // {
   herdr = inputs.herdr.packages.${system}.herdr;
-}
-// lib.optionalAttrs isLinux {
-  codex-desktop = inputs.codex-desktop-linux.packages.${system}.codex-desktop;
 }

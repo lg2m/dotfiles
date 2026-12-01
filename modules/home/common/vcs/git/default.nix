@@ -34,7 +34,6 @@ in
           "**/.claude/settings.local.json"
           ".opencode/opencode.json"
           ".opencode/opencode.jsonc"
-          ".qq/config.ron"
         ];
         settings = {
           "difftool \"difftastic\"".cmd =

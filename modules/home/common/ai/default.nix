@@ -1,14 +1,14 @@
-# Home Manager AI tooling. Each tool has its own my.ai.<tool>.enable.
+# Home Manager AI tooling, grouped by vendor. Every tool has its own enable.
 {
   imports = [
+    ./anthropic
     ./aseprite-mcp
-    ./claude-code
-    ./grok-build
+    ./google
     ./herdr
-    ./openai
+    ./oai
     ./opencode
     ./pi
     ./plannotator
-    ./qq
+    ./xai
   ];
 }

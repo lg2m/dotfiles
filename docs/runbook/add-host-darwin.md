@@ -87,7 +87,7 @@ Add a row to [docs/design/hosts.md](../design/hosts.md).
 ## Notes
 
 - `system.stateVersion` for nix-darwin is an integer; keep the template's value.
-- Linux-only HM modules (`modules/home/linux/*`: Hyprland, Helium, media)
+- Linux-only HM modules (`modules/home/linux/*`: Hyprland, Helium)
   don't exist on the Mac, so setting them is an error, not a silent no-op.
 - GUI apps not in nixpkgs for darwin: install by hand for now. If this grows,
   write an ADR for nix-homebrew.

@@ -13,13 +13,21 @@
         enable = false;
         workspace = "${config.home.homeDirectory}/Development/repos/github.com/Waypoint-Interactive/0";
       };
-      openai = {
+      google.antigravity = {
+        app.enable = true;
+        cli.enable = true;
+      };
+      oai = {
         codex.enable = true;
         desktop.enable = true;
+        dots.enable = false;
       };
+      opencode.desktop.enable = true;
       pi.enable = true;
-      qq.enable = true;
-      grok-build.enable = true;
+      xai = {
+        grok-build.enable = true;
+        bot.enable = false;
+      };
     };
 
     browser.enable = true;
@@ -27,10 +35,6 @@
     jetbrains = {
       enable = true;
       datagrip.enable = true;
-    };
-    media = {
-      enable = true;
-      stremio.enable = true;
     };
 
     hyprland = {
