@@ -8,7 +8,6 @@
     ./oai
     ./opencode
     ./pi
-    ./plannotator
     ./xai
   ];
 }

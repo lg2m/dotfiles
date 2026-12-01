@@ -8,9 +8,6 @@
   ];
 
   my = {
-    ai = {
-      plannotator.enable = false;
-    };
     fonts.enable = true;
     ghostty = {
       enable = true;

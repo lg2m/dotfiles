@@ -9,7 +9,6 @@
       herdr.enable = lib.mkDefault true;
       opencode.terminal.enable = lib.mkDefault true;
       anthropic.claude-code.enable = lib.mkDefault true;
-      plannotator.enable = lib.mkDefault true;
     };
   };
 

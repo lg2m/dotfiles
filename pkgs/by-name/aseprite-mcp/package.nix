@@ -6,17 +6,19 @@
 }:
 python3Packages.buildPythonApplication {
   pname = "aseprite-mcp";
-  version = "0.10.0";
+  version = "0.11.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "MalloyTheDev";
     repo = "aseprite-mcp";
-    tag = "v0.10.0";
-    hash = "sha256-qhOejEYBrsN6YnUX14URG5oeil2gcXdOgX4qks/jRl4=";
+    tag = "v0.11.0";
+    hash = "sha256-o40RXn5xJMgjxq4rKCms9TBjxxQArcpAnCHbEEydL4M=";
   };
 
   build-system = [ python3Packages.hatchling ];
+  # Upstream's floor is a dependabot bump; only BeforeValidator (pydantic 2.0+) is used.
+  pythonRelaxDeps = [ "pydantic" ];
   dependencies = with python3Packages; [
     mcp
     pillow
