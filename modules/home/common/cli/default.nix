@@ -139,7 +139,18 @@ in
               Type = "oneshot";
               Nice = 19;
               IOSchedulingClass = "idle";
-              ExecStart = "${lib.getExe' config.programs.nix-index.package "nix-index"}";
+              # Indexing all of nixpkgs peaks around 14 GiB; throttle it
+              # (reclaim pressure) instead of letting it crowd out the desktop.
+              MemoryHigh = "8G";
+              # nix-index 0.1.11 defaults --extra-scopes to coqPackages, which
+              # nixpkgs renamed to rocqPackages; the missing attr aborts the run.
+              ExecStart = lib.concatStringsSep " " [
+                (lib.getExe' config.programs.nix-index.package "nix-index")
+                "--extra-scopes haskellPackages"
+                "--extra-scopes rPackages"
+                "--extra-scopes rocqPackages"
+                "--extra-scopes texlive.pkgs"
+              ];
             };
           };
           timers.nix-index = {
