@@ -29,6 +29,8 @@
           "*.sh"
         ];
       };
+      # shfmt >= 3.14 defaults to tabs; keep the repo's 2-space style.
+      programs.shfmt.indent_size = 2;
     };
   };
 }

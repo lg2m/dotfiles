@@ -1,12 +1,12 @@
 {
   lib,
   config,
-  pkgs,
   ...
 }:
 let
   hyprCfg = config.my.hyprland;
   cfg = config.my.hyprland.hypridle;
+  dpms = action: ''hyprctl dispatch 'hl.dsp.dpms({ action = "${action}" })' '';
 in
 {
   options.my.hyprland.hypridle = {
@@ -16,10 +16,26 @@ in
   };
 
   config = lib.mkIf (hyprCfg.enable && cfg.enable) {
-    home.packages = [ pkgs.hypridle ];
-
-    xdg.configFile."hypr/hypridle.conf".source = ./hypridle.conf;
-
-    my.hyprland.startup = [ "hypridle" ];
+    services.hypridle = {
+      enable = true;
+      settings = {
+        general = {
+          lock_cmd = "pidof hyprlock || hyprlock";
+          before_sleep_cmd = "loginctl lock-session";
+          after_sleep_cmd = dpms "enable";
+        };
+        listener = [
+          {
+            timeout = 300;
+            on-timeout = "loginctl lock-session";
+          }
+          {
+            timeout = 420;
+            on-timeout = dpms "disable";
+            on-resume = dpms "enable";
+          }
+        ];
+      };
+    };
   };
 }

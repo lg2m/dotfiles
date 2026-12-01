@@ -1,6 +1,25 @@
 { lib, config, ... }:
 let
   cfg = config.my.zellij;
+  inherit (config.my.theme) rgb name;
+  black = [
+    0
+    0
+    0
+  ];
+
+  # Zellij's component theme: each component has a base/background and four
+  # emphasis colours. Mapped from Rosé Pine roles (or a literal [ r g b ]).
+  col = c: if builtins.isList c then c else rgb.${c};
+  component = base: background: e0: e1: e2: e3: {
+    base = col base;
+    background = col background;
+    emphasis_0 = col e0;
+    emphasis_1 = col e1;
+    emphasis_2 = col e2;
+    emphasis_3 = col e3;
+  };
+  text = background: component "text" background "rose" "foam" "pine" "iris";
 in
 {
   options.my.zellij.enable = lib.mkEnableOption "";
@@ -12,7 +31,7 @@ in
       settings = {
         show_startup_tips = false;
         show_release_notes = false;
-        theme = "rose-pine-moon";
+        theme = name;
         ui = {
           pane_frames = {
             rounded_corners = true;
@@ -20,481 +39,31 @@ in
           };
         };
       };
-      themes = {
-        # filename
-        rose-pine = {
-          themes = {
-            rose-pine-moon = {
-              text_unselected = {
-                base = [
-                  224
-                  222
-                  244
-                ];
-                background = [
-                  42
-                  40
-                  62
-                ];
-                emphasis_0 = [
-                  234
-                  154
-                  151
-                ];
-                emphasis_1 = [
-                  156
-                  207
-                  216
-                ];
-                emphasis_2 = [
-                  62
-                  143
-                  176
-                ];
-                emphasis_3 = [
-                  196
-                  167
-                  231
-                ];
-              };
-              text_selected = {
-                base = [
-                  224
-                  222
-                  244
-                ];
-                background = [
-                  68
-                  65
-                  90
-                ];
-                emphasis_0 = [
-                  234
-                  154
-                  151
-                ];
-                emphasis_1 = [
-                  156
-                  207
-                  216
-                ];
-                emphasis_2 = [
-                  62
-                  143
-                  176
-                ];
-                emphasis_3 = [
-                  196
-                  167
-                  231
-                ];
-              };
-              ribbon_selected = {
-                base = [
-                  42
-                  40
-                  62
-                ];
-                background = [
-                  62
-                  143
-                  176
-                ];
-                emphasis_0 = [
-                  246
-                  193
-                  119
-                ];
-                emphasis_1 = [
-                  234
-                  154
-                  151
-                ];
-                emphasis_2 = [
-                  196
-                  167
-                  231
-                ];
-                emphasis_3 = [
-                  156
-                  207
-                  216
-                ];
-              };
-              ribbon_unselected = {
-                base = [
-                  35
-                  33
-                  54
-                ];
-                background = [
-                  224
-                  222
-                  244
-                ];
-                emphasis_0 = [
-                  246
-                  193
-                  119
-                ];
-                emphasis_1 = [
-                  234
-                  154
-                  151
-                ];
-                emphasis_2 = [
-                  196
-                  167
-                  231
-                ];
-                emphasis_3 = [
-                  156
-                  207
-                  216
-                ];
-              };
-              table_title = {
-                base = [
-                  62
-                  143
-                  176
-                ];
-                background = [
-                  0
-                  0
-                  0
-                ];
-                emphasis_0 = [
-                  234
-                  154
-                  151
-                ];
-                emphasis_1 = [
-                  156
-                  207
-                  216
-                ];
-                emphasis_2 = [
-                  62
-                  143
-                  176
-                ];
-                emphasis_3 = [
-                  196
-                  167
-                  231
-                ];
-              };
-              table_cell_selected = {
-                base = [
-                  224
-                  222
-                  244
-                ];
-                background = [
-                  68
-                  65
-                  90
-                ];
-                emphasis_0 = [
-                  234
-                  154
-                  151
-                ];
-                emphasis_1 = [
-                  156
-                  207
-                  216
-                ];
-                emphasis_2 = [
-                  62
-                  143
-                  176
-                ];
-                emphasis_3 = [
-                  196
-                  167
-                  231
-                ];
-              };
-              table_cell_unselected = {
-                base = [
-                  224
-                  222
-                  244
-                ];
-                background = [
-                  42
-                  40
-                  62
-                ];
-                emphasis_0 = [
-                  234
-                  154
-                  151
-                ];
-                emphasis_1 = [
-                  156
-                  207
-                  216
-                ];
-                emphasis_2 = [
-                  62
-                  143
-                  176
-                ];
-                emphasis_3 = [
-                  196
-                  167
-                  231
-                ];
-              };
-              list_selected = {
-                base = [
-                  224
-                  222
-                  244
-                ];
-                background = [
-                  68
-                  65
-                  90
-                ];
-                emphasis_0 = [
-                  234
-                  154
-                  151
-                ];
-                emphasis_1 = [
-                  156
-                  207
-                  216
-                ];
-                emphasis_2 = [
-                  62
-                  143
-                  176
-                ];
-                emphasis_3 = [
-                  196
-                  167
-                  231
-                ];
-              };
-              list_unselected = {
-                base = [
-                  224
-                  222
-                  244
-                ];
-                background = [
-                  42
-                  40
-                  62
-                ];
-                emphasis_0 = [
-                  234
-                  154
-                  151
-                ];
-                emphasis_1 = [
-                  156
-                  207
-                  216
-                ];
-                emphasis_2 = [
-                  62
-                  143
-                  176
-                ];
-                emphasis_3 = [
-                  196
-                  167
-                  231
-                ];
-              };
-              frame_selected = {
-                base = [
-                  62
-                  143
-                  176
-                ];
-                background = [
-                  0
-                  0
-                  0
-                ];
-                emphasis_0 = [
-                  234
-                  154
-                  151
-                ];
-                emphasis_1 = [
-                  156
-                  207
-                  216
-                ];
-                emphasis_2 = [
-                  196
-                  167
-                  231
-                ];
-                emphasis_3 = [
-                  0
-                  0
-                  0
-                ];
-              };
-              frame_highlight = {
-                base = [
-                  234
-                  154
-                  151
-                ];
-                background = [
-                  0
-                  0
-                  0
-                ];
-                emphasis_0 = [
-                  234
-                  154
-                  151
-                ];
-                emphasis_1 = [
-                  234
-                  154
-                  151
-                ];
-                emphasis_2 = [
-                  234
-                  154
-                  151
-                ];
-                emphasis_3 = [
-                  234
-                  154
-                  151
-                ];
-              };
-              exit_code_success = {
-                base = [
-                  62
-                  143
-                  176
-                ];
-                background = [
-                  0
-                  0
-                  0
-                ];
-                emphasis_0 = [
-                  156
-                  207
-                  216
-                ];
-                emphasis_1 = [
-                  42
-                  40
-                  62
-                ];
-                emphasis_2 = [
-                  196
-                  167
-                  231
-                ];
-                emphasis_3 = [
-                  62
-                  143
-                  176
-                ];
-              };
-              exit_code_error = {
-                base = [
-                  235
-                  111
-                  146
-                ];
-                background = [
-                  0
-                  0
-                  0
-                ];
-                emphasis_0 = [
-                  246
-                  193
-                  119
-                ];
-                emphasis_1 = [
-                  0
-                  0
-                  0
-                ];
-                emphasis_2 = [
-                  0
-                  0
-                  0
-                ];
-                emphasis_3 = [
-                  0
-                  0
-                  0
-                ];
-              };
-              multiplayer_user_colors = {
-                player_1 = [
-                  196
-                  167
-                  231
-                ];
-                player_2 = [
-                  62
-                  143
-                  176
-                ];
-                player_3 = [
-                  234
-                  154
-                  151
-                ];
-                player_4 = [
-                  246
-                  193
-                  119
-                ];
-                player_5 = [
-                  156
-                  207
-                  216
-                ];
-                player_6 = [
-                  235
-                  111
-                  146
-                ];
-                player_7 = [
-                  0
-                  0
-                  0
-                ];
-                player_8 = [
-                  0
-                  0
-                  0
-                ];
-                player_9 = [
-                  0
-                  0
-                  0
-                ];
-                player_10 = [
-                  0
-                  0
-                  0
-                ];
-              };
-            };
-          };
+      themes.${name}.themes.${name} = {
+        text_unselected = text "highlightLow";
+        text_selected = text "highlightMed";
+        ribbon_selected = component "highlightLow" "pine" "gold" "rose" "iris" "foam";
+        ribbon_unselected = component "base" "text" "gold" "rose" "iris" "foam";
+        table_title = component "pine" black "rose" "foam" "pine" "iris";
+        table_cell_selected = text "highlightMed";
+        table_cell_unselected = text "highlightLow";
+        list_selected = text "highlightMed";
+        list_unselected = text "highlightLow";
+        frame_selected = component "pine" black "rose" "foam" "iris" black;
+        frame_highlight = component "rose" black "rose" "rose" "rose" "rose";
+        exit_code_success = component "pine" black "foam" "highlightLow" "iris" "pine";
+        exit_code_error = component "love" black "gold" black black black;
+        multiplayer_user_colors = {
+          player_1 = rgb.iris;
+          player_2 = rgb.pine;
+          player_3 = rgb.rose;
+          player_4 = rgb.gold;
+          player_5 = rgb.foam;
+          player_6 = rgb.love;
+          player_7 = black;
+          player_8 = black;
+          player_9 = black;
+          player_10 = black;
         };
       };
     };

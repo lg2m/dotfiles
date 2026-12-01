@@ -1,11 +1,7 @@
-{
-  lib,
-  config,
-  pkgs,
-  ...
-}:
+{ lib, config, ... }:
 let
   cfg = config.my.bat;
+  theme = config.my.theme;
 in
 {
   options.my.bat.enable = lib.mkEnableOption "";
@@ -16,19 +12,9 @@ in
       config = {
         paging = "auto";
         style = "plain,header,grid";
-        theme = "rose-pine-moon";
+        theme = theme.name;
       };
-      themes = {
-        rose-pine-moon = {
-          src = pkgs.fetchFromGitHub {
-            owner = "rose-pine";
-            repo = "tm-theme";
-            rev = "417d201beb5f0964faded5448147c252ff12c4ae";
-            sha256 = "sha256-aNDOqY81FLFQ6bvsTiYgPyS5lJrqZnFMpvpTCSNyY0Y=";
-          };
-          file = "dist/rose-pine-moon.tmTheme";
-        };
-      };
+      themes.${theme.name}.src = theme.tmTheme;
     };
   };
 }

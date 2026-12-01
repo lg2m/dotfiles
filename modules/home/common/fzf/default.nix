@@ -1,6 +1,7 @@
 { lib, config, ... }:
 let
   cfg = config.my.fzf;
+  inherit (config.my.theme) hex;
 in
 {
   options.my.fzf.enable = lib.mkEnableOption "";
@@ -9,30 +10,37 @@ in
     programs.fzf = {
       changeDirWidget.options = [ "--preview 'eza -la --group-directories-first --icons {}'" ];
       colors = {
-        fg = "#908caa";
-        "fg+" = "#e0def4";
-        bg = "#232136";
-        "bg+" = "#393552";
-        hl = "#ea9a97";
-        "hl+" = "#ea9a97";
-        border = "#44415a";
-        header = "#3e8fb0";
-        gutter = "#232136";
-        spinner = "#f6c177";
-        info = "#9ccfd8";
-        pointer = "#c4a7e7";
-        marker = "#eb6f92";
-        prompt = "#908caa";
+        fg = hex.subtle;
+        "fg+" = hex.text;
+        bg = "-1";
+        "bg+" = hex.overlay;
+        hl = hex.rose;
+        "hl+" = hex.rose;
+        border = hex.highlightMed;
+        header = hex.pine;
+        gutter = "-1";
+        spinner = hex.gold;
+        info = hex.foam;
+        pointer = hex.iris;
+        marker = hex.love;
+        prompt = hex.subtle;
       };
       defaultOptions = [
         "--height=40%"
         "--layout=reverse"
-        "--border"
+        "--border=rounded"
+        "--info=inline-right"
+        "--pointer=▌"
+        "--marker=┃"
       ];
       enable = true;
       enableZshIntegration = true;
       fileWidget.options = [ "--preview 'bat --style=numbers --color=always --line-range=:500 {}'" ];
-      historyWidget.options = [ "--sort" ];
+      # Atuin (my.cli) owns Ctrl-R when enabled.
+      historyWidget = {
+        options = [ "--sort" ];
+        command = lib.mkIf config.programs.atuin.enable "";
+      };
     };
   };
 }

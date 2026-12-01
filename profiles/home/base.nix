@@ -3,6 +3,7 @@
 {
   my = {
     bat.enable = lib.mkDefault true;
+    cli.enable = lib.mkDefault true;
     direnv.enable = lib.mkDefault true;
     eza.enable = lib.mkDefault true;
     fzf.enable = lib.mkDefault true;
@@ -21,7 +22,6 @@
 
   home.packages = with pkgs; [
     age
-    bottom
     difftastic
     dua
     fd

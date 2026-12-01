@@ -56,11 +56,41 @@ let
   };
 
   substituted = removeAttrs scripts [ "open" ];
+  theme = config.my.theme;
+  outerGap = theme.gap * 2;
+  barHeight = 34;
+  # Bar/popup geometry follows the window gaps so the bar lines up with tiles.
+  layout = {
+    gap = toString outerGap;
+    barHeight = toString barHeight;
+    popupX = toString (outerGap + 48);
+    popupY = toString (outerGap + barHeight + theme.gap);
+  };
+  substitutions = lib.mapAttrs (_: lib.getExe) substituted // layout;
   yuck = pkgs.writeText "eww.yuck" (
-    builtins.replaceStrings (map (n: "@${n}@") (lib.attrNames substituted)) (map lib.getExe (
-      lib.attrValues substituted
-    )) (builtins.readFile ./eww.yuck)
+    builtins.replaceStrings (map (n: "@${n}@") (
+      lib.attrNames substitutions
+    )) (lib.attrValues substitutions) (builtins.readFile ./eww.yuck)
   );
+
+  themeScss = pkgs.writeText "_theme.scss" (
+    lib.concatStrings (
+      lib.mapAttrsToList (name: value: "$" + camelToKebab name + ": ${value};\n") theme.hex
+    )
+    + ''
+      $font-mono: "${theme.fonts.mono.name}";
+      $radius-outer: ${toString theme.radius}px;
+      $gap-outer: ${toString outerGap}px;
+      $surface-alpha: ${toString theme.opacity};
+    ''
+  );
+
+  # highlightMed -> highlight-med
+  camelToKebab =
+    s:
+    lib.concatMapStrings (ch: if ch != lib.toLower ch then "-${lib.toLower ch}" else ch) (
+      lib.stringToCharacters s
+    );
 
   ewwCmd = lib.getExe cfg.package;
 in
@@ -81,6 +111,7 @@ in
     xdg.configFile = {
       "eww/eww.yuck".source = yuck;
       "eww/eww.scss".source = ./eww.scss;
+      "eww/_theme.scss".source = themeScss;
     };
 
     # Run as a user service so it starts with the session, restarts on crash,
@@ -99,6 +130,7 @@ in
         X-Restart-Triggers = [
           "${yuck}"
           "${./eww.scss}"
+          "${themeScss}"
         ];
       };
       Service = {
@@ -111,6 +143,15 @@ in
       };
       Install.WantedBy = [ "graphical-session.target" ];
     };
+
+    my.hyprland.layerRules = [
+      {
+        name = "blur-eww";
+        match.namespace = "^eww-(bar|popup)$";
+        blur = true;
+        ignore_alpha = 0.3;
+      }
+    ];
 
     my.hyprland.binds = [
       {

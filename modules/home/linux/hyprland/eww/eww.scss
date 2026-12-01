@@ -1,26 +1,13 @@
-// Minimal flat bar, Rose Pine.
-// One surface, no nested boxes, colour only where it carries meaning.
+// Floating pill bar. One surface, colour only where it carries meaning.
+// Palette, font and radius come from my.theme via the generated _theme.scss.
 
-$base: #191724;
-$surface: #1f1d2e;
-$overlay: #26233a;
-$highlight-low: #21202e;
-$highlight-med: #403d52;
-$muted: #6e6a86;
-$subtle: #908caa;
-$text: #e0def4;
-$love: #eb6f92;
-$gold: #f6c177;
-$rose: #ebbcba;
-$pine: #31748f;
-$foam: #9ccfd8;
-$iris: #c4a7e7;
+@import "theme";
 
 $radius: 6px;
 
 * {
   all: unset;
-  font-family: "Maple Mono NF", "FiraCode Nerd Font", monospace;
+  font-family: $font-mono, "Symbols Nerd Font", monospace;
   font-size: 13px;
   color: $text;
 }
@@ -40,9 +27,12 @@ tooltip {
 // ------------------------------------------------------------ bar
 
 .bar {
-  background: rgba($base, 0.94);
-  border-bottom: 1px solid rgba($highlight-med, 0.6);
-  padding: 0 10px;
+  background: rgba($base, $surface-alpha);
+  border: 1px solid rgba($highlight-med, 0.7);
+  border-radius: $radius-outer;
+  padding: 0 12px;
+  // eww windows are full-width; inset the pill to line up with the window gaps.
+  margin: 0 $gap-outer;
 }
 
 .icon {
@@ -199,9 +189,9 @@ button {
 // ------------------------------------------------------------ popups
 
 .popup {
-  background: $surface;
+  background: rgba($surface, $surface-alpha);
   border: 1px solid $highlight-med;
-  border-radius: 10px;
+  border-radius: $radius-outer;
   padding: 10px;
 }
 

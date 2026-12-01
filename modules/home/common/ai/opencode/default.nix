@@ -6,6 +6,29 @@
 }:
 let
   cfg = config.my.ai.opencode;
+  inherit (config.my.theme) hex;
+
+  # Role mapping lives in the JSON; the palette (`defs`) comes from my.theme.
+  # The JSON predates my.theme and calls love "rose" and rose "rose_light".
+  roseTheme = lib.recursiveUpdate (lib.importJSON ./themes/rose-pine.json) {
+    defs = {
+      inherit (hex)
+        base
+        surface
+        overlay
+        muted
+        subtle
+        text
+        pine
+        gold
+        foam
+        iris
+        ;
+      rose = hex.love;
+      rose_light = hex.rose;
+      highlight = hex.highlightMed;
+    };
+  };
 in
 {
   options.my.ai.opencode = {
@@ -16,7 +39,7 @@ in
     programs.opencode = {
       enable = true;
       themes = {
-        rose-pine = ./themes/rose-pine.json;
+        rose-pine = roseTheme;
       };
       agents = {
         git-committer = ./agent/git-committer.md;

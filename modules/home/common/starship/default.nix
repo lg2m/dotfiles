@@ -1,6 +1,7 @@
 { lib, config, ... }:
 let
   cfg = config.my.starship;
+  inherit (config.my.theme) hex;
 in
 {
   options.my.starship.enable = lib.mkEnableOption "";
@@ -103,16 +104,17 @@ in
           style = "bg:overlay fg:pine";
           symbol = "󰎙 ";
         };
-        palette = "rose-pine-moon";
-        palettes.rose-pine-moon = {
-          overlay = "#393552";
-          love = "#eb6f92";
-          gold = "#f6c177";
-          rose = "#ea9a97";
-          pine = "#3e8fb0";
-          foam = "#9ccfd8";
-          iris = "#c4a7e7";
-          sky = "#31748f";
+        palette = "theme";
+        palettes.theme = {
+          inherit (hex)
+            overlay
+            love
+            gold
+            rose
+            pine
+            foam
+            iris
+            ;
         };
         python = {
           # detect_extensions = [ "py" ];

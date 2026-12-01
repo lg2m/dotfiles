@@ -137,7 +137,7 @@
   :exclusive true
   :focusable false
   :namespace "eww-bar"
-  :geometry (geometry :x "0" :y "0" :width "100%" :height "32px" :anchor "top center")
+  :geometry (geometry :x "0" :y "@gap@px" :width "100%" :height "@barHeight@px" :anchor "top center")
   (bar))
 
 ;; ---------------------------------------------------------------- popups
@@ -147,7 +147,7 @@
   :stacking "overlay"
   :focusable false
   :namespace "eww-popup"
-  :geometry (geometry :x "56px" :y "38px" :anchor "top right")
+  :geometry (geometry :x "@popupX@px" :y "@popupY@px" :anchor "top right")
   (box :class "popup"
     (calendar :class "cal" :show-week-numbers true)))
 
@@ -163,7 +163,7 @@
   :stacking "overlay"
   :focusable false
   :namespace "eww-popup"
-  :geometry (geometry :x "8px" :y "38px" :anchor "top right")
+  :geometry (geometry :x "@gap@px" :y "@popupY@px" :anchor "top right")
   (box :class "popup power-menu" :orientation "v" :space-evenly false
     (power-item :icon "󰌾" :label "Lock"      :cmd "loginctl lock-session")
     (power-item :icon "󰑓" :label "Reload Hyprland" :cmd "hyprctl reload")

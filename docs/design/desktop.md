@@ -24,14 +24,31 @@ Switching a host's desktop means changing two imports:
 
 | What | Where |
 |------|-------|
-| Reusable system foundations (portal, xwayland) | `modules/nixos/hyprland/` (`my.hyprland.enable`) |
-| Reusable session config (binds, cursor, env) | `modules/home/linux/hyprland/base.nix` |
-| Session components (eww, mako, hypridle, hyprlock, yofi, awww, screenshot, screencast, clipboard, thunar) | `modules/home/linux/hyprland/<component>/` (`my.hyprland.<component>.enable`) |
+| Reusable system foundations (portal, xwayland, gpu-screen-recorder caps) | `modules/nixos/hyprland/` (`my.hyprland.enable`) |
+| Reusable session config (look and feel, binds, rules, env) | `modules/home/linux/hyprland/base.nix` |
+| Session components (eww, mako, hypridle, hyprlock, vicinae, awww, screenshot, screencast, clipboard, thunar, waydroid) | `modules/home/linux/hyprland/<component>/` (`my.hyprland.<component>.enable`) |
+| Session daemons (polkit agent, OSD, night light, colour picker) | `modules/home/linux/hyprland/services/` (`my.hyprland.services.<x>.enable`) |
+| Compositor plugins (Hyprspace overview) | `modules/home/linux/hyprland/plugins/` (`my.hyprland.plugins.<x>.enable`) |
+| GTK / Qt / icons / cursor | `modules/home/linux/appearance/` (`my.appearance.enable`) |
+| Colours, fonts, radius, gaps | `modules/home/common/theme/` (`my.theme`, ADR 0014) |
 | "A Hyprland desktop" (SDDM, default session, which components) | `profiles/desktop/hyprland/` |
-| Monitor layout, startup apps, autologin | `hosts/<name>/` |
+| Monitor layout, tiling layout, startup apps, autologin | `hosts/<name>/` |
 
 If a setting would make sense on another Hyprland machine, it belongs in the
 module or profile, not the host.
+
+### Theme
+
+Everything visual reads `config.my.theme` (ADR 0014): window borders,
+shadows, the eww bar (`_theme.scss` is generated), mako, hyprlock, vicinae,
+swayosd, satty, GTK/Kvantum, and the terminal apps (ghostty, helix, bat,
+yazi, fzf, starship, zellij, btop, opencode). To retint everything:
+
+```nix
+my.theme.variant = "moon";   # Rosé Pine Moon instead of main
+my.theme.radius = 8;         # windows, bar, popups, notifications, launcher
+my.theme.gap = 6;            # inner gap; outer gaps and bar inset are 2x
+```
 
 ### Config format (Lua)
 
@@ -42,22 +59,52 @@ structured data to `my.hyprland.*`, and `base.nix` renders it:
 
 | Option | Renders to |
 |--------|-----------|
-| `binds` (`{ keys; exec \| dispatcher; execRules; flags; }`) | `hl.bind(keys, hl.dsp.exec_cmd(...) \| <dispatcher>, flags)` |
+| `binds` (`{ keys; exec \| dispatcher; execRules; flags; }`) | `hl.bind(keys, hl.dsp.exec_cmd(...) \| <dispatcher \| function>, flags)` |
 | `startup` | `hl.exec_cmd` inside `hl.on("hyprland.start", ...)` |
-| `monitors` / `windowRules` / `workspaceRules` | `hl.monitor` / `hl.window_rule` / `hl.workspace_rule` tables |
+| `monitors` / `windowRules` / `workspaceRules` / `layerRules` | `hl.monitor` / `hl.window_rule` / `hl.workspace_rule` / `hl.layer_rule` |
+| `layout` | `general.layout` (`dwindle`, `scrolling`, `master`, `monocle`) |
+| `extraConfig` | merged over the look-and-feel `hl.config` |
+| `pluginPackages` | `hl.plugin.load(...)` |
+
+`dispatcher` may be a `function() ... end` body for binds that need logic
+(game mode, plugin calls).
 
 `hyprctl dispatch` now takes a Lua dispatcher, e.g.
 `hyprctl dispatch 'hl.dsp.focus({ workspace = 3 })'`. The legacy
 `hyprctl dispatch workspace 3` form errors.
 
 The `hyprland-<host>-<user>` flake check runs `Hyprland --verify-config` on
-the generated file, so `just check` fails if the compositor would reject it.
+the generated file, so `just check` fails if the compositor would reject it
+(including unknown option names).
+
+### Keybinds
+
+| Keys | Action |
+|------|--------|
+| `Super+Space` | Vicinae launcher |
+| `Super+V` / `Super+;` / `Super+Tab` | Clipboard history / emoji / window switcher |
+| `Super+O` | Workspace overview (Hyprspace) |
+| `Super+H/J/K/L` (+`Shift`) | Focus (move) window |
+| `Super+Ctrl+H/J/K/L` | Resize |
+| `Super+R` | Scrolling: cycle column width (dwindle: toggle split) |
+| `Super+C`, `Super+,` / `Super+.`, `Super+M` | Scrolling: center column, swap columns, consume/expel |
+| `` Super+` `` / `` Super+Shift+` `` | Scratchpad toggle / send window to it |
+| `Super+P` | Pin floating window |
+| `Super+F1` | Game mode (no gaps/blur/animations); again to restore |
+| `Super+W` | Next wallpaper |
+| `Super+Shift+C` | Colour picker (copies hex) |
+| `Super+Shift+S` / `Super+Ctrl+S` / `Super+Alt+S` | Screenshot region / window / output |
+| `Print`, `Super+Ctrl+Shift+S` | Screenshot region → annotate in satty |
+| `Super+Shift+R` / `Super+Alt+R` | Record region / output (again to stop) |
+| `Super+Shift+X` | Lock |
+| `Super+N` | Do-not-disturb |
 
 ### Per-host overrides (HM)
 
 ```nix
 # hosts/thor/home.nix
 my.hyprland = {
+  layout = "scrolling";   # 32:9 ultrawide
   monitors = [ { output = ""; mode = "5120x1440@239.76"; position = "auto"; scale = 1; } ];
   startup = [ "goxlr-daemon" ];
   # binds, windowRules, workspaceRules, apps.{terminal,browser,...}
@@ -66,9 +113,10 @@ my.hyprland = {
 
 ### Bar (eww)
 
-`modules/home/linux/hyprland/eww/`. It runs as the `eww` systemd user service,
-starts with `graphical-session.target` and restarts on crash. `home-manager
-switch` restarts it automatically when `eww.yuck`/`eww.scss` change.
+`modules/home/linux/hyprland/eww/`. A floating, blurred pill inset by the
+outer window gap. It runs as the `eww` systemd user service, starts with
+`graphical-session.target` and restarts on crash. `home-manager switch`
+restarts it automatically when `eww.yuck`/`eww.scss`/`_theme.scss` change.
 
 | Action | How |
 |--------|-----|
@@ -88,7 +136,7 @@ per-second `hyprctl` polling. Each script is a `writeShellApplication` with
 its own runtime deps; Nix substitutes their paths into `eww.yuck` (`@hypr@` etc.).
 To iterate without switching, run a second instance:
 `eww -c /tmp/ewwt daemon && eww -c /tmp/ewwt open bar-main` with a copy of the
-built yuck (`nix build .#nixosConfigurations.thor.config.home-manager.users.zmeyer.xdg.configFile."eww/eww.yuck".source`).
+built yuck, `eww.scss` and `_theme.scss` (`nix build .#nixosConfigurations.thor.config.home-manager.users.zmeyer.home-files` → `.config/eww/`).
 
 ### Validation
 
@@ -102,10 +150,12 @@ just switch
 
 ### Smoke test checklist
 
-- SDDM starts directly into the Hyprland session (autologin on thor).
+- Plymouth splash (`rings`) at boot, then SDDM straight into Hyprland (autologin on thor).
 - Monitor layout and workspaces are correct.
-- Launcher (yofi), notifications (mako), idle/lock (hypridle/hyprlock),
-  wallpaper (awww), screenshots.
+- Launcher + clipboard history (vicinae), notifications (mako), idle/lock
+  (hypridle/hyprlock), wallpaper transitions (awww), screenshots + satty,
+  recording (gpu-screen-recorder), OSD on media keys (swayosd), overview
+  (`Super+O`), polkit prompts (hyprpolkitagent).
 - Clipboard, browser/Electron apps under Wayland, 1Password prompts, Steam.
 
 ## Plasma

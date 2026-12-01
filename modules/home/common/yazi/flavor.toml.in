@@ -1,0 +1,147 @@
+[mgr]
+cwd = { fg = "@foam@" }
+find_keyword = { fg = "@gold@", bold = true, italic = true, underline = true }
+find_position = { fg = "@iris@", bg = "reset", bold = true, italic = true }
+symlink_target = { italic = true }
+marker_copied = { fg = "@pine@", bg = "@pine@" }
+marker_cut = { fg = "@love@", bg = "@love@" }
+marker_marked = { fg = "@rose@", bg = "@rose@" }
+marker_selected = { fg = "@gold@", bg = "@gold@" }
+count_copied = { fg = "@text@", bg = "@pine@" }
+count_cut = { fg = "@text@", bg = "@love@" }
+count_selected = { fg = "@base@", bg = "@gold@" }
+border_symbol = "│"
+border_style = { fg = "@highlightHigh@" }
+syntect_theme = ""
+
+
+[tabs]
+active = { fg = "@text@", bg = "@pine@", bold = true }
+inactive = { fg = "@pine@", bg = "@text@" }
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+
+[mode]
+normal_main = { fg = "@base@", bg = "@foam@", bold = true }
+normal_alt = { fg = "@base@", bg = "@text@", bold = true }
+select_main = { fg = "@base@", bg = "@love@", bold = true }
+select_alt = { fg = "@base@", bg = "@text@", bold = true }
+unset_main = { fg = "@base@", bg = "@love@", bold = true }
+unset_alt = { fg = "@base@", bg = "@text@", bold = true }
+
+
+[indicator]
+parent = { fg = "@muted@" }
+current = { fg = "@foam@", bold = true, reversed = true }
+preview = { fg = "@iris@", underline = true }
+padding = { open = "█", close = "█" }
+
+
+[status]
+overall = { bg = "@base@" }
+sep_left = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+perm_sep = { fg = "@muted@" }
+perm_type = { fg = "@iris@" }
+perm_read = { fg = "@gold@" }
+perm_write = { fg = "@love@" }
+perm_exec = { fg = "@foam@" }
+progress_label = { fg = "@text@", bold = true }
+progress_normal = { fg = "@pine@", bg = "@highlightLow@" }
+progress_error = { fg = "@love@", bg = "@highlightLow@" }
+
+
+[which]
+cols = 3
+mask = { bg = "@surface@" }
+cand = { fg = "@foam@" }
+rest = { fg = "@muted@" }
+desc = { fg = "@gold@" }
+separator = "  "
+separator_style = { fg = "@muted@" }
+
+
+[confirm]
+border = { fg = "@highlightHigh@" }
+title = { fg = "@love@", bold = true }
+body = { fg = "@text@" }
+list = { fg = "@text@" }
+btn_yes = { fg = "@base@", bg = "@pine@", bold = true }
+btn_no = { fg = "@base@", bg = "@text@", bold = true }
+btn_labels = ["  [y]es  ", "  (n)o  "]
+
+
+[spot]
+border = { fg = "@highlightHigh@" }
+title = { fg = "@foam@", bold = true }
+tbl_col = { fg = "@foam@" }
+tbl_cell = { fg = "@base@", bg = "@gold@", bold = true }
+
+
+[notify]
+title_info = { fg = "@pine@" }
+title_warn = { fg = "@gold@" }
+title_error = { fg = "@love@" }
+icon_info = "󰋽"
+icon_warn = "󰀪"
+icon_error = "󰅚"
+
+
+[pick]
+border = { fg = "@pine@" }
+active = { fg = "@iris@", bold = true }
+inactive = { fg = "@subtle@" }
+
+
+[input]
+border = { fg = "@pine@" }
+title = { bold = true }
+value = { fg = "@text@" }
+selected = { reversed = true }
+
+
+[cmp]
+border = { fg = "@pine@" }
+active = { bg = "@text@", fg = "@base@", bold = true }
+inactive = { fg = "@subtle@" }
+
+
+[tasks]
+border = { fg = "@pine@" }
+title = { bold = true }
+hovered = { fg = "@iris@", bold = true, reversed = true }
+
+
+[help]
+on = { fg = "@foam@" }
+run = { fg = "@iris@" }
+desc = { fg = "@gold@" }
+hovered = { reversed = true, bold = true }
+footer = { fg = "@base@", bg = "@text@" }
+
+
+[filetype]
+rules = [
+	# Images
+	{ mime = "image/*", fg = "@iris@" },
+	# Media
+	{ mime = "{audio,video}/*", fg = "@gold@" },
+	# Archives
+	{ mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "@love@" },
+	# Documents
+	{ mime = "application/{pdf,doc,rtf}", fg = "@rose@" },
+	# Virtual file system
+	{ mime = "vfs/{absent,stale}", fg = "@base@", bg = "@gold@", bold = true },
+	# Special files
+	{ url = "*", is = "orphan", fg = "@base@", bg = "@love@" },
+	{ url = "*", is = "exec", fg = "@foam@" },
+	# Symbolic link
+	{ url = "*", is = "link", fg = "@iris@", italic = true },
+	# Dummy files
+	{ url = "*", is = "dummy", fg = "@base@", bg = "@love@" },
+	{ url = "*/", is = "dummy", fg = "@base@", bg = "@love@" },
+	# Fallback
+	{ url = "*", fg = "@text@" },
+	{ url = "*/", fg = "@pine@" },
+]

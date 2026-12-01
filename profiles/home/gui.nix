@@ -4,6 +4,7 @@
   my = {
     fonts.enable = lib.mkDefault true;
     ghostty.enable = lib.mkDefault true;
+    rice.enable = lib.mkDefault true;
   };
 
   home.packages = with pkgs; [

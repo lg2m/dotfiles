@@ -10,54 +10,49 @@ let
 
   recordDir = "${config.home.homeDirectory}/Videos/Recordings";
 
-  # Toggle-style recorder built on wf-recorder + slurp.
+  # Toggle-style recorder on gpu-screen-recorder (hardware encode: NVENC /
+  # VA-API, so recording a 5120x1440 desktop doesn't load the CPU).
   #
   # Usage:
   #   screencast region   -> select a region with slurp, then record it
-  #   screencast output    -> record the focused monitor
+  #   screencast output   -> record the focused monitor
+  #   screencast          -> stop the running recording
   #
-  # Running the script again while a recording is active stops it
-  # (SIGINT lets wf-recorder finalize the file cleanly).
+  # Running it again while a recording is active stops it (SIGINT lets the
+  # recorder finalize the file). The pidfile also drives the eww indicator.
   screencast = pkgs.writeShellApplication {
     name = "screencast";
     runtimeInputs = [
-      pkgs.wf-recorder
+      pkgs.gpu-screen-recorder
       pkgs.slurp
       config.wayland.windowManager.hyprland.finalPackage # provides hyprctl
       pkgs.libnotify
       pkgs.coreutils
-      pkgs.procps # pkill/pgrep
       pkgs.jq
     ];
     text = ''
-      mode="''${1:-region}"
+      mode="''${1:-}"
       dir="${recordDir}"
+      pidfile="''${XDG_RUNTIME_DIR:-/tmp}/screencast.pid"
       mkdir -p "$dir"
 
-      # If a recording is already running, stop it and exit.
-      if pgrep -x wf-recorder >/dev/null 2>&1; then
-        pkill -INT -x wf-recorder
-        notify-send -a screencast "Screencast" "Recording stopped"
+      if pid=$(cat "$pidfile" 2>/dev/null) && kill -0 "$pid" 2>/dev/null; then
+        kill -INT "$pid"
         exit 0
       fi
+      [ -n "$mode" ] || mode=region
 
       file="$dir/$(date +%Y-%m-%d_%H-%M-%S).mp4"
-
-      # Audio: capture the default PipeWire source (works with GoXLR
-      # routing via pavucontrol). "--audio" alone uses the default source.
-      audio_args=(--audio)
+      args=(-c mp4 -f 60 -q very_high -a default_output -cursor yes -o "$file")
 
       case "$mode" in
         region)
-          geom="$(slurp)" || exit 1
-          notify-send -a screencast "Screencast" "Recording region… run again to stop"
-          wf-recorder "''${audio_args[@]}" -g "$geom" -f "$file"
+          # slurp: "X,Y WxH" -> gsr: "WxH+X+Y"
+          sel="$(slurp -f '%wx%h+%x+%y')" || exit 1
+          args+=(-w region -region "$sel")
           ;;
         output)
-          # Record the monitor of the currently focused window.
-          out="$(hyprctl activeworkspace -j | jq -r '.monitor')"
-          notify-send -a screencast "Screencast" "Recording $out… run again to stop"
-          wf-recorder "''${audio_args[@]}" -o "$out" -f "$file"
+          args+=(-w "$(hyprctl activeworkspace -j | jq -r '.monitor')")
           ;;
         *)
           notify-send -a screencast "Screencast" "Unknown mode: $mode"
@@ -65,6 +60,11 @@ let
           ;;
       esac
 
+      notify-send -a screencast "Screencast" "Recording $mode… run again to stop"
+      gpu-screen-recorder "''${args[@]}" &
+      echo $! >"$pidfile"
+      wait $! || true
+      rm -f "$pidfile"
       notify-send -a screencast "Screencast" "Saved $file"
     '';
   };
@@ -79,9 +79,7 @@ in
   config = lib.mkIf (hyprCfg.enable && cfg.enable) {
     home.packages = [
       screencast
-      pkgs.wf-recorder
-      pkgs.slurp
-      pkgs.libnotify
+      pkgs.gpu-screen-recorder
     ];
 
     my.hyprland.binds = [

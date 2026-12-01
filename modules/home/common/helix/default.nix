@@ -1,6 +1,8 @@
 { lib, config, ... }:
 let
   cfg = config.my.helix;
+  # rose-pine-moon -> rose_pine_moon (helix ships every variant)
+  theme = builtins.replaceStrings [ "-" ] [ "_" ] config.my.theme.name;
 in
 {
   options.my.helix.enable = lib.mkEnableOption "";
@@ -62,7 +64,7 @@ in
               "C-q" = ":quit";
             };
           };
-          theme = "rose_pine";
+          inherit theme;
         };
       };
     };

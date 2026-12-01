@@ -34,6 +34,8 @@
     };
 
     hyprland = {
+      # 32:9: scrolling tape of 50% columns instead of dwindle halves.
+      layout = "scrolling";
       monitors = [
         {
           output = "";

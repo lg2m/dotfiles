@@ -3,16 +3,18 @@
   imports = [
     ./base.nix
 
-    ./clipboard
-    ./thunar
-    ./mako
-    ./eww
     ./awww
-    ./screenshot
-    ./screencast
-    ./yofi
-    ./hyprlock
+    ./clipboard
+    ./eww
     ./hypridle
+    ./hyprlock
+    ./mako
+    ./plugins
+    ./screencast
+    ./screenshot
+    ./services
+    ./thunar
+    ./vicinae
     ./waydroid
   ];
 }

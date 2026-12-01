@@ -46,7 +46,7 @@ while :; do
   dnd=false
   makoctl mode 2>/dev/null | grep -qx do-not-disturb && dnd=true
   rec=false
-  pgrep -x wf-recorder >/dev/null 2>&1 && rec=true
+  pid=$(cat "${XDG_RUNTIME_DIR:-/tmp}/screencast.pid" 2>/dev/null) && kill -0 "$pid" 2>/dev/null && rec=true
 
   printf '{"cpu":%d,"mem":%d,"down":"%s","up":"%s","iface":"%s","dnd":%s,"rec":%s}\n' \
     "$cpu" "$mem" "$down" "$up" "${dev:-}" "$dnd" "$rec"

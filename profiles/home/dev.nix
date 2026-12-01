@@ -3,11 +3,14 @@
 {
   imports = [ ./base.nix ];
 
-  my.ai = {
-    herdr.enable = lib.mkDefault true;
-    opencode.enable = lib.mkDefault true;
-    claude-code.enable = lib.mkDefault true;
-    plannotator.enable = lib.mkDefault true;
+  my = {
+    cli.dev = lib.mkDefault true;
+    ai = {
+      herdr.enable = lib.mkDefault true;
+      opencode.enable = lib.mkDefault true;
+      claude-code.enable = lib.mkDefault true;
+      plannotator.enable = lib.mkDefault true;
+    };
   };
 
   home.packages = with pkgs; [
@@ -22,6 +25,8 @@
     # Project tooling
     just
     linear-cli
+    nix-output-monitor # `just build` pipes through nom when present
+    nvd
 
     # Language servers (project toolchains belong in per-repo flakes)
     bash-language-server

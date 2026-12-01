@@ -89,3 +89,26 @@ The token remains a protected local file. Host activation, organization permissi
 runner-group verification and a real CI job remain pending. See the
 [decision](../adr/persistent-organization-runner.md) and
 [runbook](../runbook/waypoint-runner.md).
+
+## Desktop and tooling refresh (2026-12-01)
+
+Behavioral change; verified with `just check` (all hosts, treefmt,
+`Hyprland --verify-config`), `nvd diff /run/current-system` on thor, and a
+nested Hyprland that loaded hyprspace and toggled game mode on/off.
+
+| Area | Change |
+|------|--------|
+| Theme | `my.theme` (ADR 0014) drives every colour/font/radius; hand-copied palettes removed |
+| Hyprland | look and feel (gaps, gradient border, rounding, shadow, 3-pass blur, spring animations); scrolling layout on thor; scratchpad, resize, pin, mouse, media binds; game mode (`Super+F1`); window/layer rules; duplicate-bind assertion |
+| Components | yofi → vicinae (launcher + clipboard history); hypridle/hyprlock/mako → HM services; frosted hyprlock; wf-recorder → gpu-screen-recorder; satty annotation; swayosd, hyprpolkitagent, hyprsunset, hyprpicker; hyprspace overview; awww `grow` transitions + `Super+W` |
+| Bar | floating blurred pill, `_theme.scss` generated from `my.theme` |
+| Appearance | adw-gtk3 + Rosé Pine GTK colours, Kvantum `rose-pine-iris`, Papirus-Dark (violet), Rosé Pine cursor |
+| Shell | oh-my-zsh removed (only used aliases kept); atuin (Ctrl-R), carapace, nix-index + comma (weekly db timer), television, btop, duf, dust, gping, trippy, ov, jless, gum, tlrc; dev: jjui, serie, tuicr, slumber, abtop, lazydocker, dive, nom, nvd |
+| Ghostty | Rosé Pine via `my.theme`, Maple Mono, padding, compositor blur, cursor-trail shader |
+| Eye candy | fastfetch, cava, spotify-player, pipes-rs, cbonsai, tty-clock, cmatrix |
+| Boot | Plymouth `rings` (all workstations via `quiet-boot`) |
+| Removed | yofi, oh-my-zsh, tealdeer module (never enabled), bottom, wf-recorder, raw hypr*/mako config files, Adwaita cursor |
+| Tooling | shfmt pinned to 2-space indent (shfmt 3.14 changed its default to tabs) |
+
+Not adopted: `hypr-dynamic-cursors` (fails to build against Hyprland 0.57 in
+nixpkgs), cliphist (vicinae owns clipboard history), Noctalia/DMS (eww kept).

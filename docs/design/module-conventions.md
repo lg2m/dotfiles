@@ -56,7 +56,7 @@ Rules:
 
 - **Namespace:** `my.*` only (ADR 0013). Nest by area: `my.ai.opencode`, `my.vcs.git`.
 - **Inert by default:** nothing outside `mkIf cfg.enable`. Exceptions are
-  identity/data-only modules like `my.identity` and `my.secrets`, which
+  identity/data-only modules like `my.identity`, `my.theme` and `my.secrets`, which
   declare options and never emit config on their own.
 - **No hidden enables:** a module must not set another module's `enable`.
   That's what profiles are for.
@@ -103,3 +103,12 @@ Rules:
 - Comment the *why*, not the *what*. Link issues/ADRs for non-obvious choices.
 - Refactors are zero-diff (`just drvs` before/after); behavioral changes say
   what changed in the commit message (ADR 0012).
+
+## Colours and fonts
+
+Never hard-code a colour or font. Read `config.my.theme` (ADR 0014):
+`hex.<role>` (`#rrggbb`), `colors.<role>` (bare hex), `rgb.<role>`
+(`[ r g b ]`), `name` (`rose-pine` / `rose-pine-moon`, for apps that ship the
+theme), `fonts.{mono,sans}`, `radius`, `gap`, `opacity`. Roles are the Rosé
+Pine names: `base surface overlay muted subtle text love gold rose pine foam
+iris highlightLow highlightMed highlightHigh`.

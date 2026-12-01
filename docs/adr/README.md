@@ -19,3 +19,4 @@ Short records of *why* the repo is shaped the way it is. See
 | [0011](0011-tooling.md) | Tooling: just, nh, treefmt-nix, devShell, flake checks | accepted |
 | [0012](0012-zero-diff-refactors.md) | Refactors are verified as zero-diff | accepted |
 | [0013](0013-option-namespace-my.md) | Option namespace `my.*` | accepted |
+| [0014](0014-theme-module.md) | One theme module, no theming framework | accepted |

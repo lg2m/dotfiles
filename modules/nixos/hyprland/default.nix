@@ -36,6 +36,10 @@ in
       };
     };
 
+    # setcap'd gsr-kms-server for KMS capture (NVIDIA on Wayland) used by
+    # the HM `screencast` script.
+    programs.gpu-screen-recorder.enable = true;
+
     environment.systemPackages = with pkgs; [
       xdg-utils
     ];
