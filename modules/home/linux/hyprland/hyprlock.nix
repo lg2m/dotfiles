@@ -13,9 +13,7 @@ let
 in
 {
   options.my.hyprland.hyprlock = {
-    enable = (lib.mkEnableOption "Enable hyprlock screen locking for Hyprland sessions.") // {
-      default = true;
-    };
+    enable = lib.mkEnableOption "hyprlock screen locking for Hyprland sessions";
   };
 
   config = lib.mkIf (hyprCfg.enable && cfg.enable) {
@@ -112,6 +110,6 @@ in
     # reports DPMS-off as a disconnect; hyprwm/hyprlock#984). Let a fresh
     # hyprlock take over the dead lock instead of needing
     # `hyprctl eval 'hl.clear_crashed_lockscreen()'`.
-    my.hyprland.extraConfig.misc.allow_session_lock_restore = true;
+    my.hyprland.settings.misc.allow_session_lock_restore = true;
   };
 }

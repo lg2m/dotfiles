@@ -11,9 +11,7 @@ let
 in
 {
   options.my.hyprland.clipboard = {
-    enable = (lib.mkEnableOption "Enable Wayland clipboard utilities for Hyprland sessions.") // {
-      default = true;
-    };
+    enable = lib.mkEnableOption "Wayland clipboard utilities for Hyprland sessions";
   };
 
   config = lib.mkIf (hyprCfg.enable && cfg.enable) {

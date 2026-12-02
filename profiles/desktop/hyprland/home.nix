@@ -1,5 +1,6 @@
 # Hyprland desktop, Home Manager half. Pair with ./nixos.nix.
-# Monitors/startup are machine-specific: set my.hyprland.* in the host.
+# Monitors, layout and startup apps are machine-specific: set my.hyprland.*
+# in the host.
 { lib, ... }:
 {
   imports = [ ../../home/gui.nix ];
@@ -11,13 +12,15 @@
 
     hyprland = {
       enable = lib.mkDefault true;
+      awww.enable = lib.mkDefault true;
       clipboard.enable = lib.mkDefault true;
       eww.enable = lib.mkDefault true;
       hypridle.enable = lib.mkDefault true;
       hyprlock.enable = lib.mkDefault true;
       mako.enable = lib.mkDefault true;
+      screencast.enable = lib.mkDefault true;
       screenshot.enable = lib.mkDefault true;
-      awww.enable = lib.mkDefault true;
+      thunar.enable = lib.mkDefault true;
       vicinae.enable = lib.mkDefault true;
 
       services = {
@@ -27,9 +30,7 @@
         picker.enable = lib.mkDefault true;
       };
 
-      plugins = {
-        overview.enable = lib.mkDefault true;
-      };
+      plugins.overview.enable = lib.mkDefault true;
     };
   };
 }

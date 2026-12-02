@@ -11,9 +11,7 @@ let
 in
 {
   options.my.hyprland.screenshot = {
-    enable = (lib.mkEnableOption "Enable screenshot tooling for Hyprland sessions.") // {
-      default = true;
-    };
+    enable = lib.mkEnableOption "screenshot tooling for Hyprland sessions";
   };
 
   config = lib.mkIf (hyprCfg.enable && cfg.enable) {

@@ -114,11 +114,10 @@ hovered = { fg = "@iris@", bold = true, reversed = true }
 
 
 [help]
-on = { fg = "@foam@" }
-run = { fg = "@iris@" }
-desc = { fg = "@gold@" }
+border = { fg = "@highlightHigh@" }
+chord = { fg = "@foam@" }
+action = { fg = "@gold@" }
 hovered = { reversed = true, bold = true }
-footer = { fg = "@base@", bg = "@text@" }
 
 
 [filetype]

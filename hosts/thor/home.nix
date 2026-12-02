@@ -49,6 +49,31 @@
         }
       ];
       startup = [ "goxlr-daemon" ];
+      # Chat/music apps, each spawned onto its own workspace.
+      binds =
+        map
+          (app: {
+            keys = "${config.my.hyprland.mod} + ${app.key}";
+            inherit (app) exec;
+            execRules.workspace = "${app.workspace} silent";
+          })
+          [
+            {
+              key = "T";
+              exec = "teams-for-linux";
+              workspace = "2";
+            }
+            {
+              key = "S";
+              exec = "spotify";
+              workspace = "3";
+            }
+            {
+              key = "D";
+              exec = "discord";
+              workspace = "4";
+            }
+          ];
     };
   };
 

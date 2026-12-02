@@ -71,9 +71,7 @@ let
 in
 {
   options.my.hyprland.screencast = {
-    enable = (lib.mkEnableOption "Enable screen recording tooling for Hyprland sessions.") // {
-      default = true;
-    };
+    enable = lib.mkEnableOption "screen recording tooling for Hyprland sessions";
   };
 
   config = lib.mkIf (hyprCfg.enable && cfg.enable) {

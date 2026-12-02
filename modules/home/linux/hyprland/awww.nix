@@ -1,3 +1,5 @@
+# Wallpapers: the awww daemon (Home Manager service) plus a timer that picks
+# a random image from ~/.config/hypr/wallpapers every intervalSeconds.
 {
   lib,
   config,
@@ -9,8 +11,7 @@ let
   cfg = config.my.hyprland.awww;
   wallpapersDir = ../../../../wallpapers;
 
-  # `wallpaper next` sets a random wallpaper now; `wallpaper cycle` (the
-  # startup loop) does that every intervalSeconds.
+  # `wallpaper` sets a random wallpaper, never repeating the current one.
   wallpaper = pkgs.writeShellApplication {
     name = "wallpaper";
     runtimeInputs = [
@@ -43,28 +44,13 @@ let
       }
 
       wait_for_daemon || exit 0
-
-      case "''${1:-next}" in
-        next) set_random ;;
-        cycle)
-          while :; do
-            set_random
-            sleep ${toString cfg.intervalSeconds}
-          done
-          ;;
-        *)
-          echo "usage: wallpaper [next|cycle]" >&2
-          exit 1
-          ;;
-      esac
+      set_random
     '';
   };
 in
 {
   options.my.hyprland.awww = {
-    enable = (lib.mkEnableOption "Enable awww wallpaper management for Hyprland sessions.") // {
-      default = true;
-    };
+    enable = lib.mkEnableOption "awww wallpaper management for Hyprland sessions";
 
     intervalSeconds = lib.mkOption {
       type = lib.types.int;
@@ -92,24 +78,47 @@ in
   };
 
   config = lib.mkIf (hyprCfg.enable && cfg.enable) {
-    home.packages = [
-      pkgs.awww
-      wallpaper
-    ];
+    home.packages = [ wallpaper ];
 
     xdg.configFile."hypr/wallpapers".source = wallpapersDir;
 
-    my.hyprland = {
-      startup = [
-        "${pkgs.awww}/bin/awww-daemon --no-cache"
-        "${lib.getExe wallpaper} cycle"
-      ];
-      binds = [
-        {
-          keys = "${hyprCfg.mod} + W";
-          exec = "${lib.getExe wallpaper} next";
-        }
-      ];
+    services.awww = {
+      enable = true;
+      extraArgs = [ "--no-cache" ];
     };
+
+    systemd.user = {
+      services.wallpaper = {
+        Unit = {
+          Description = "Random wallpaper";
+          After = [ "awww.service" ];
+          Requisite = [ "awww.service" ];
+        };
+        Service = {
+          Type = "oneshot";
+          ExecStart = lib.getExe wallpaper;
+        };
+      };
+
+      # OnActiveSec fires once when the session starts; OnUnitActiveSec repeats.
+      timers.wallpaper = {
+        Unit = {
+          Description = "Rotate the wallpaper every ${toString cfg.intervalSeconds}s";
+          PartOf = [ config.wayland.systemd.target ];
+        };
+        Timer = {
+          OnActiveSec = "2s";
+          OnUnitActiveSec = "${toString cfg.intervalSeconds}s";
+        };
+        Install.WantedBy = [ config.wayland.systemd.target ];
+      };
+    };
+
+    my.hyprland.binds = [
+      {
+        keys = "${hyprCfg.mod} + W";
+        exec = lib.getExe wallpaper;
+      }
+    ];
   };
 }

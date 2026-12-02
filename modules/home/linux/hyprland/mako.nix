@@ -11,9 +11,7 @@ let
 in
 {
   options.my.hyprland.mako = {
-    enable = (lib.mkEnableOption "Enable Mako notifications for Hyprland sessions.") // {
-      default = true;
-    };
+    enable = lib.mkEnableOption "mako notifications for Hyprland sessions";
   };
 
   config = lib.mkIf (hyprCfg.enable && cfg.enable) {

@@ -1,11 +1,40 @@
 # `nix flake check` evaluates (and builds, lazily) every host that targets the
 # current system. Darwin hosts are checked on darwin; Linux hosts on Linux.
-{ self, lib, ... }:
+#
+# On top of that, generated app configs are validated by the app (or its
+# published schema), so a typo fails `just check` instead of being silently
+# ignored at runtime.
+{
+  self,
+  lib,
+  inputs,
+  ...
+}:
+let
+  # Every Home Manager config with a name, from NixOS, darwin and standalone hosts.
+  hmUsers = lib.concatMapAttrs (
+    host: cfg:
+    lib.mapAttrs' (user: hm: lib.nameValuePair "${host}-${user}" hm) (
+      cfg.config.home-manager.users or { }
+    )
+  ) ((self.nixosConfigurations or { }) // (self.darwinConfigurations or { }));
+
+  hmStandalone = lib.mapAttrs' (
+    name: cfg:
+    let
+      parts = lib.splitString "@" name;
+    in
+    lib.nameValuePair "${lib.last parts}-${lib.head parts}" cfg.config
+  ) (self.homeConfigurations or { });
+
+  allHm = hmUsers // hmStandalone;
+in
 {
   perSystem =
     { system, pkgs, ... }:
     let
       forSystem = lib.filterAttrs (_: drv: drv.system == system);
+      hmForSystem = lib.filterAttrs (_: hm: hm.home.activationPackage.system == system) allHm;
 
       nixos = lib.mapAttrs' (
         name: cfg: lib.nameValuePair "nixos-${name}" cfg.config.system.build.toplevel
@@ -22,36 +51,75 @@
       # Parse each generated hyprland.lua with the Hyprland that will run it,
       # so a config the compositor rejects fails `just check` instead of the
       # next boot (0.57 dropped hyprlang without warning).
-      hyprlandConfigs = lib.concatMapAttrs (
-        host: cfg:
-        lib.mapAttrs' (
-          user: hm:
-          let
-            hypr = hm.wayland.windowManager.hyprland;
-          in
-          lib.nameValuePair "hyprland-${host}-${user}" (
-            pkgs.runCommand "hyprland-verify-${host}-${user}" { } ''
-              export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR
-              out_log=$(${hypr.finalPackage}/bin/Hyprland --verify-config \
-                -c ${hm.xdg.configFile."hypr/hyprland.lua".source} 2>&1 || true)
-              if ! grep -q '^config ok$' <<<"$out_log"; then
-                echo "$out_log" >&2
-                exit 1
-              fi
-              touch $out
-            ''
-          )
-        ) (lib.filterAttrs (_: hm: hm.wayland.windowManager.hyprland.enable) cfg.config.home-manager.users)
-      ) (lib.filterAttrs (_: cfg: cfg.config ? home-manager) (self.nixosConfigurations or { }));
+      hyprlandConfigs = lib.mapAttrs' (
+        name: hm:
+        let
+          hypr = hm.wayland.windowManager.hyprland;
+        in
+        lib.nameValuePair "hyprland-${name}" (
+          pkgs.runCommand "hyprland-verify-${name}" { } ''
+            export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR
+            out_log=$(${hypr.finalPackage}/bin/Hyprland --verify-config \
+              -c ${hm.xdg.configFile."hypr/hyprland.lua".source} 2>&1 || true)
+            if ! grep -q '^config ok$' <<<"$out_log"; then
+              echo "$out_log" >&2
+              exit 1
+            fi
+            touch $out
+          ''
+        )
+      ) (lib.filterAttrs (_: hm: hm.wayland.windowManager.hyprland.enable) hmForSystem);
+
+      # Yazi accepts unknown keys without a word (a misspelt option, or icons
+      # outside [icon], just don't apply), so check its TOML against the
+      # upstream schemas. Prepared for offline use: root-relative `$ref`s
+      # become relative paths, and draft-2019 tuple `items` becomes
+      # `prefixItems` as the declared draft 2020-12 requires.
+      yaziSchemas = pkgs.runCommand "yazi-schemas" { nativeBuildInputs = [ pkgs.jq ]; } ''
+        mkdir -p $out/types
+        cp ${inputs.yazi-schemas}/schemas/types/*.json $out/types/
+        for f in yazi theme keymap vfs; do
+          jq 'walk(if type == "object" then
+                (if (.items | type) == "array" then .prefixItems = .items | del(.items) else . end)
+                | (if (.["$ref"] | type) == "string" then .["$ref"] |= sub("^/schemas/"; "./") else . end)
+                | del(.["$id"])
+              else . end)' \
+            ${inputs.yazi-schemas}/schemas/$f.json > $out/$f.json
+        done
+      '';
+
+      yaziConfigs = lib.mapAttrs' (
+        name: hm:
+        let
+          files = lib.filterAttrs (n: _: lib.hasPrefix "yazi/" n) hm.xdg.configFile;
+          schemaFor = {
+            "yazi/yazi.toml" = "yazi";
+            "yazi/theme.toml" = "theme";
+            "yazi/keymap.toml" = "keymap";
+            "yazi/vfs.toml" = "vfs";
+          };
+          tomls = lib.filterAttrs (n: _: schemaFor ? ${n}) files;
+          flavors = lib.mapAttrsToList (_: f: "${f}/flavor.toml") hm.programs.yazi.flavors;
+          check = schema: file: ''
+            check-jsonschema --force-filetype toml --schemafile ${yaziSchemas}/${schema}.json ${file}
+          '';
+        in
+        lib.nameValuePair "yazi-${name}" (
+          pkgs.runCommand "yazi-verify-${name}" { nativeBuildInputs = [ pkgs.check-jsonschema ]; } ''
+            ${lib.concatStrings (lib.mapAttrsToList (n: f: check schemaFor.${n} f.source) tomls)}
+            ${lib.concatMapStrings (check "theme") flavors}
+            touch $out
+          ''
+        )
+      ) (lib.filterAttrs (_: hm: hm.programs.yazi.enable) hmForSystem);
     in
     {
       checks =
         forSystem (nixos // darwin // home)
-        // lib.optionalAttrs (system == "x86_64-linux") (
-          hyprlandConfigs
-          // {
-            waypoint-runner-workspace = import ../tests/waypoint-runner-workspace.nix { inherit pkgs; };
-          }
-        );
+        // hyprlandConfigs
+        // yaziConfigs
+        // lib.optionalAttrs (system == "x86_64-linux") {
+          waypoint-runner-workspace = import ../tests/waypoint-runner-workspace.nix { inherit pkgs; };
+        };
     };
 }

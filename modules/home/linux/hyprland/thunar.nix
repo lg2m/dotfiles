@@ -11,9 +11,7 @@ let
 in
 {
   options.my.hyprland.thunar = {
-    enable = (lib.mkEnableOption "Enable the Thunar file manager for Hyprland sessions.") // {
-      default = true;
-    };
+    enable = lib.mkEnableOption "the Thunar file manager for Hyprland sessions";
   };
 
   config = lib.mkIf (hyprCfg.enable && cfg.enable) {

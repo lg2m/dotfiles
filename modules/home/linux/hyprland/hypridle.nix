@@ -10,9 +10,7 @@ let
 in
 {
   options.my.hyprland.hypridle = {
-    enable = (lib.mkEnableOption "Enable hypridle idle management for Hyprland sessions.") // {
-      default = true;
-    };
+    enable = lib.mkEnableOption "hypridle idle management for Hyprland sessions";
   };
 
   config = lib.mkIf (hyprCfg.enable && cfg.enable) {

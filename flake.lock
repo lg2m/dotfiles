@@ -122,7 +122,8 @@
         "nixpkgs": "nixpkgs",
         "rust-overlay": "rust-overlay",
         "sops-nix": "sops-nix",
-        "treefmt-nix": "treefmt-nix"
+        "treefmt-nix": "treefmt-nix",
+        "yazi-schemas": "yazi-schemas"
       }
     },
     "rust-overlay": {
@@ -182,6 +183,23 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "yazi-schemas": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1788955613,
+        "narHash": "sha256-G6UkkZ4Oos+aNEJpn5g1SIfgnoS7AbXGgCvNR59HbHY=",
+        "owner": "yazi-rs",
+        "repo": "schemas",
+        "rev": "0a86623a771139104eba47c87ef669dfb280c61c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "yazi-rs",
+        "repo": "schemas",
+        "rev": "0a86623a771139104eba47c87ef669dfb280c61c",
         "type": "github"
       }
     }

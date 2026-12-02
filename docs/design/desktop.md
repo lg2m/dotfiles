@@ -29,8 +29,11 @@ Hosts whose desktop isn't managed here, like the corp laptop or a Mac, import
 | What | Where |
 |------|-------|
 | Reusable system foundations (portal, xwayland, gpu-screen-recorder caps) | `modules/nixos/hyprland.nix` (`my.hyprland.enable`) |
-| Reusable session config (look and feel, binds, rules, env) | `modules/home/linux/hyprland/base.nix` |
-| Session components (eww, mako, hypridle, hyprlock, vicinae, awww, screenshot, screencast, clipboard, thunar) | `modules/home/linux/hyprland/<component>.nix`, or `<component>/` with assets (eww) (`my.hyprland.<component>.enable`) |
+| The `my.hyprland.*` interface | `modules/home/linux/hyprland/core/options.nix` |
+| Look and feel (`hl.config` defaults, curves, animations) | `modules/home/linux/hyprland/core/look.nix` |
+| Shared binds / window rules | `modules/home/linux/hyprland/core/{binds,rules}.nix` |
+| Lua rendering, bind assertions, Wayland env | `modules/home/linux/hyprland/core/render.nix` |
+| Session components (eww, mako, hypridle, hyprlock, vicinae, awww, screenshot, screencast, clipboard, thunar) | `modules/home/linux/hyprland/<component>.nix`, or `<component>/` with assets (eww) (`my.hyprland.<component>.enable`, off unless the profile enables it) |
 | Session daemons (polkit agent, OSD, night light, colour picker) | `modules/home/linux/hyprland/services.nix` (`my.hyprland.services.<x>.enable`) |
 | Compositor plugins (Hyprspace overview) | `modules/home/linux/hyprland/plugins.nix` (`my.hyprland.plugins.<x>.enable`) |
 | GTK / Qt / icons / cursor | `modules/home/linux/appearance.nix` (`my.appearance.enable`) |
@@ -59,7 +62,7 @@ my.theme.gap = 6;            # inner gap; outer gaps and bar inset are 2x
 Hyprland 0.57 removed hyprlang (`hyprland.conf`); it only reads
 `~/.config/hypr/hyprland.lua`. Home Manager generates that file
 (`configType = "lua"`). Modules never write raw Hyprland syntax; they append
-structured data to `my.hyprland.*`, and `base.nix` renders it:
+structured data to `my.hyprland.*`, and `core/render.nix` renders it:
 
 | Option | Renders to |
 |--------|-----------|
@@ -67,7 +70,7 @@ structured data to `my.hyprland.*`, and `base.nix` renders it:
 | `startup` | `hl.exec_cmd` inside `hl.on("hyprland.start", ...)` |
 | `monitors` / `windowRules` / `workspaceRules` / `layerRules` | `hl.monitor` / `hl.window_rule` / `hl.workspace_rule` / `hl.layer_rule` |
 | `layout` | `general.layout` (`dwindle`, `scrolling`, `master`, `monocle`) |
-| `extraConfig` | merged over the look-and-feel `hl.config` |
+| `settings` | `hl.config(...)`; `core/look.nix` fills it at `mkDefault`, so set a leaf plainly to override it |
 | `pluginPackages` | `hl.plugin.load(...)` |
 
 `dispatcher` may be a `function() ... end` body for binds that need logic
@@ -79,7 +82,15 @@ structured data to `my.hyprland.*`, and `base.nix` renders it:
 
 The `hyprland-<host>-<user>` flake check runs `Hyprland --verify-config` on
 the generated file, so `just check` fails if the compositor would reject it
-(including unknown option names).
+(including unknown option names). Yazi gets the same treatment:
+`yazi-<host>-<user>` validates `yazi.toml`, `theme.toml`, `keymap.toml` and
+the flavor against the upstream JSON schemas (the `yazi-schemas` flake input,
+pinned to the packaged yazi release). Yazi itself ignores unknown keys, so
+without this a typo just quietly does nothing. Its file icons live as data in
+`modules/home/common/yazi/icons.toml`, using theme role names for colours.
+
+Shared binds only cover the session itself. App launchers that are a
+personal choice (chat, music) are host binds; see thor's `home.nix`.
 
 ### Keybinds
 
@@ -95,7 +106,8 @@ the generated file, so `just check` fails if the compositor would reject it
 | `` Super+` `` / `` Super+Shift+` `` | Scratchpad toggle / send window to it |
 | `Super+P` | Pin floating window |
 | `Super+F1` | Game mode (no gaps/blur/animations); again to restore |
-| `Super+W` | Next wallpaper |
+| `Super+W` | Next wallpaper (also rotates every 15 min via `wallpaper.timer`) |
+| `Super+Ctrl+R` | Reload config |
 | `Super+Shift+C` | Colour picker (copies hex) |
 | `Super+Shift+S` / `Super+Ctrl+S` / `Super+Alt+S` | Screenshot region / window / output |
 | `Print`, `Super+Ctrl+Shift+S` | Screenshot region → annotate in satty |
@@ -111,7 +123,7 @@ my.hyprland = {
   layout = "scrolling";   # 32:9 ultrawide
   monitors = [ { output = ""; mode = "5120x1440@239.76"; position = "auto"; scale = 1; } ];
   startup = [ "goxlr-daemon" ];
-  # binds, windowRules, workspaceRules, apps.{terminal,browser,...}
+  # binds (app launchers), windowRules, workspaceRules, settings, apps.{terminal,browser}
 };
 ```
 
