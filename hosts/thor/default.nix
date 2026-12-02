@@ -21,7 +21,15 @@
   services.gnome.gcr-ssh-agent.enable = false;
 
   my = {
-    networkmanager.merakiVpn.enable = true;
+    networkmanager.merakiVpn = {
+      enable = true;
+      fromSops = true;
+    };
+    secrets.sshKeys = [
+      "github"
+      "gitlab"
+      "mimir"
+    ];
     nvidia = {
       enable = true;
       enable32Bit = true;

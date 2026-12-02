@@ -11,11 +11,11 @@ Run everything from the repo root with the devShell loaded (`direnv allow` or
 
 ## Current state
 
-mimir is enrolled. The other hosts have no secrets file yet, so their consumers read the hand-placed fallbacks.
+thor and mimir are enrolled. syn0201 has no secrets file yet.
 
 | Host | Recipient | Next step |
 |------|-----------|-----------|
-| thor | `&thor` in `.sops.yaml` | create `secrets/hosts/thor.yaml` |
+| thor | `&thor` in `.sops.yaml` | enrolled: `meraki-vpn.env`, `ssh.{github,gitlab,mimir}` |
 | mimir | `&mimir` in `.sops.yaml` | enrolled: `github-runner.waypoint` |
 | syn0201 | – | generate a user age key on syn0201, then the full enrolment |
 
@@ -65,7 +65,7 @@ ssh:
     -----BEGIN OPENSSH PRIVATE KEY-----
     ...
     -----END OPENSSH PRIVATE KEY-----
-  codeberg: |
+  gitlab: |
     ...
 users:
   zmeyer:
@@ -117,7 +117,7 @@ as `secrets/hosts/mimir.yaml` exists. There's no option to flip.
 1. For each key the host uses (`ls ~/.ssh/*_ed25519`), add it under
    `ssh.<name>`, where `<name>` is the file name without `_ed25519`.
 2. In `hosts/<host>/default.nix`:
-   `my.secrets.sshKeys = [ "github" "gitlab" "codeberg" ];`
+   `my.secrets.sshKeys = [ "github" "gitlab" "mimir" ];`
    (on standalone Home Manager, set the same option in `hosts/<host>/home.nix`).
 3. **Move the originals aside first**, because sops-nix won't overwrite a regular file:
    `mkdir ~/.ssh/pre-sops && mv ~/.ssh/github_ed25519 ~/.ssh/pre-sops/`

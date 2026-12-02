@@ -15,7 +15,7 @@
       type = lib.types.attrsOf lib.types.str;
       default = { };
       example = {
-        "codeberg.org/" = "me@noreply.codeberg.org";
+        "gitlab.com/myorg/" = "me@users.noreply.gitlab.com";
       };
       description = ''
         Map of repository path prefixes (relative to

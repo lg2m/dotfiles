@@ -2,7 +2,7 @@
 # (ADR 0006). Hosts say *what* they need; this module knows *where* it
 # lives:
 #
-#   my.secrets.sshKeys = [ "github" "codeberg" ];   # -> ~/.ssh/<name>_ed25519
+#   my.secrets.sshKeys = [ "github" "gitlab" ];     # -> ~/.ssh/<name>_ed25519
 #   sops.secrets."myservice/api-key" = { };         # plain sops-nix for the rest
 #
 # Secrets come from secrets/hosts/<hostName>.yaml, encrypted to the admin key
@@ -39,7 +39,7 @@ in
       default = [ ];
       example = [
         "github"
-        "codeberg"
+        "gitlab"
       ];
       description = ''
         SSH private keys to install as ~/.ssh/<name>_ed25519 for the primary

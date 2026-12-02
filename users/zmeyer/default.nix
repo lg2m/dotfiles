@@ -9,7 +9,6 @@
   # ~/Development/repos/<forge>/...
   gitIncludes = {
     "gitlab.com/syntiantall/" = "5631694-zmeyer@users.noreply.gitlab.com";
-    "codeberg.org/" = "zmeyer@noreply.codeberg.org";
   };
 
   # Extra groups on NixOS (only applied if the group exists).

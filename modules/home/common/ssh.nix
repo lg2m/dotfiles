@@ -51,11 +51,6 @@ in
           User = "git";
           IdentityFile = [ "${home}/.ssh/gitlab_ed25519" ];
         };
-        "codeberg.org" = {
-          HostName = "codeberg.org";
-          User = "git";
-          IdentityFile = [ "${home}/.ssh/codeberg_ed25519" ];
-        };
       }
       // lib.mapAttrs (name: h: {
         HostName = name; # resolved by tailscale MagicDNS
