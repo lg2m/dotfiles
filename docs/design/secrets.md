@@ -45,8 +45,8 @@ Adding the file is the single switch that moves a host to sops.
 | `my.secrets.sshKeys = [ "github" ]` | `~/.ssh/github_ed25519` (mode 0600, owned by the user) | `ssh.github` | keys stay as regular files |
 | `my.secrets.userPassword = true` (NixOS) | `hashedPasswordFile` for the primary user | `users.zmeyer.password` | `passwd` |
 | `my.networkmanager.merakiVpn.fromSops = true` | NetworkManager VPN env file | `meraki-vpn.env` | `/etc/nm-secrets/meraki-vpn.env` |
-| mimir veyr-lang runners (automatic) | runner `tokenFile` | `github-runner.token` | `/etc/github-runner/mimir.token` |
 | mimir Waypoint runners (automatic) | runner `tokenFile` | `github-runner.waypoint` | `/etc/idle-ci/github-token` |
+| mimir lg2m runners (automatic) | runner `tokenFile` | `github-runner.lg2m` | none; sops is required |
 
 Nested YAML keys map to `/`-separated sops-nix names: `ssh.github` becomes
 `sops.secrets."ssh/github"`.

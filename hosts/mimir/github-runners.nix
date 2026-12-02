@@ -1,32 +1,63 @@
-# Self-hosted GitHub Actions runners for github.com/veyr-lang.
-# The token comes from ./runner-tokens.nix.
-{ lib, pkgs, ... }:
+# GitHub Actions runners on mimir: the shared resource slice, plus
+# repository-scoped runners for lg2m (a personal account, so GitHub only
+# allows per-repository runners; organizations get one org-wide runner, see
+# ./waypoint-runner.nix).
+#
+# lg2m repos are public. Before adding one here, set the repo's
+# Settings → Actions → General → "Require approval for all external
+# contributors", or a fork PR can run code on mimir.
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}:
 let
-  runnerCount = 3;
-  runnerNames = map (index: if index == 1 then "mimir" else "mimir-${toString index}") (
-    lib.range 1 runnerCount
-  );
+  # Repositories under github.com/lg2m that get a runner on mimir.
+  lg2mRepos = [ ];
+
+  tokenKey = "github-runner/lg2m";
+  unitName = repo: "lg2m-${repo}";
 in
 {
-  services.github-runners = lib.genAttrs runnerNames (name: {
-    inherit name;
-    enable = true;
-    url = "https://github.com/veyr-lang";
-    tokenType = "auto";
-    replace = true;
+  assertions = [
+    {
+      assertion = lg2mRepos == [ ] || config.my.secrets.enable;
+      message = "lg2m runners read their token from sops (${tokenKey}); enroll mimir first.";
+    }
+  ];
 
-    extraLabels = [
-      "mimir"
-      "nixos"
-    ];
+  sops.secrets = lib.mkIf (lg2mRepos != [ ]) {
+    ${tokenKey}.restartUnits = map (r: "github-runner-${unitName r}.service") lg2mRepos;
+  };
 
-    extraPackages = with pkgs; [
-      curl
-      jq
-    ];
-
-    serviceOverrides.Slice = "github-runners.slice";
-  });
+  services.github-runners = lib.listToAttrs (
+    map (
+      repo:
+      lib.nameValuePair (unitName repo) {
+        enable = true;
+        name = "mimir-lg2m-${repo}";
+        url = "https://github.com/lg2m/${repo}";
+        tokenFile = config.sops.secrets.${tokenKey}.path;
+        tokenType = "auto";
+        replace = true;
+        extraLabels = [
+          "mimir"
+          "nixos"
+          "lg2m"
+        ];
+        extraPackages = with pkgs; [
+          curl
+          jq
+        ];
+        serviceOverrides = {
+          Slice = "github-runners.slice";
+          CPUQuota = "400%";
+          MemoryMax = "4G";
+        };
+      }
+    ) lg2mRepos
+  );
 
   systemd.slices.github-runners = {
     description = "GitHub Actions runner fleet";

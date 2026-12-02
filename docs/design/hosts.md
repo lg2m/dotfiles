@@ -8,7 +8,7 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
 | Host | Kind | Platform | Role | Desktop | Profiles | Deploy | sops |
 |------|------|----------|------|---------|----------|--------|------|
 | **thor** | nixos | x86_64-linux | Primary workstation: NVIDIA GPU, development, gaming | Hyprland (SDDM autologin) | `nixos/workstation`, `nixos/docker`, `nixos/gaming`, `desktop/hyprland`; Home Manager: `home/dev`, `home/docker` | local `just switch` | recipient in `.sops.yaml`; no secrets file yet |
-| **mimir** | nixos | x86_64-linux | Always-on AMD box: GitHub Actions runners, opencode server on the tailnet | Plasma 6 | `nixos/workstation`, `nixos/docker`, `nixos/always-on`, `desktop/plasma`; Home Manager: `home/dev`, `home/docker` | `just deploy mimir` | not enrolled (host key needed) |
+| **mimir** | nixos | x86_64-linux | Always-on AMD box: GitHub Actions runners (Waypoint, lg2m), opencode server on the tailnet | Plasma 6 | `nixos/workstation`, `nixos/docker`, `nixos/always-on`, `desktop/plasma`; Home Manager: `home/dev`, `home/docker` | `just deploy mimir` | recipient in `.sops.yaml`; no secrets file yet |
 | **syn0201** | home | x86_64-linux | Corporate laptop; only `~` is managed | (corporate) | `home/dev`, `home/gui` | local `just switch` | not enrolled (user age key needed) |
 
 ## thor
@@ -27,14 +27,11 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
 
 ## mimir
 
-- **veyr-lang runners:** three runners (`mimir`, `mimir-2`, `mimir-3`) in the
-  CPU- and memory-limited `github-runners` slice (`hosts/mimir/github-runners.nix`).
-- **Waypoint runners:** two persistent organization runners
-  (`hosts/mimir/waypoint-runner.nix`, [ADR 0013](../adr/0013-waypoint-runner.md),
-  [runbook](../runbook/waypoint-runner.md)).
-- **Runner tokens** for both fleets are wired in `hosts/mimir/runner-tokens.nix`.
-  Until mimir is enrolled, they're the hand-placed files
-  `/etc/github-runner/mimir.token` and `/etc/idle-ci/github-token`.
+- **GitHub runners:** two Waypoint-Interactive organization runners
+  (`hosts/mimir/waypoint-runner.nix`, token in `hosts/mimir/waypoint-token.nix`)
+  and per-repository lg2m runners from `lg2mRepos` (`hosts/mimir/github-runners.nix`,
+  none yet). All share the CPU- and memory-limited `github-runners` slice. See
+  [ADR 0013](../adr/0013-ci-runners.md) and the [runbook](../runbook/ci-runners.md).
 - `opencode serve` listens on `127.0.0.1:4096` and is exposed as
   `https://mimir.<tailnet>.ts.net` through `tailscale serve`.
 - SSH and mosh are tailnet-only (`openFirewall = false`), key-only, with `AllowUsers zmeyer`.

@@ -37,6 +37,6 @@ when someone remembered to run them.
   fails CI before anyone switches.
 - Building full closures and VM tests remains a local step (`just check`)
   before switching.
-- mimir's self-hosted runners aren't used for this repo. They belong to other
-  organizations, and the Waypoint group is locked to one workflow
-  ([0013](0013-waypoint-runner.md)).
+- This repo's CI uses a GitHub-hosted runner, not mimir. It's public, it doesn't
+  need mimir's capacity for `just ci`, and CI shouldn't depend on the machine
+  it deploys to ([0013](0013-ci-runners.md)).

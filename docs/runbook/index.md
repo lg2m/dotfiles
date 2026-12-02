@@ -14,7 +14,7 @@ recipes.
 | add a Mac | [Add a Mac](add-host-darwin.md) |
 | add a Linux machine where I only own `~` | [Add a Home Manager host](add-host-home.md) |
 | add, edit or rotate secrets, or enrol a host in sops | [Secrets](secrets.md) |
-| operate the Waypoint organization runners | [Waypoint runners](waypoint-runner.md) |
+| operate the CI runners on mimir (Waypoint, lg2m) | [CI runners](ci-runners.md) |
 | recover from a broken system | [Recovery](recovery.md) |
 
 ## One-time setup on a workstation

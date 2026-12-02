@@ -11,12 +11,12 @@ Run everything from the repo root with the devShell loaded (`direnv allow` or
 
 ## Current state
 
-No host is enrolled yet. Every consumer reads its hand-placed fallback file.
+No host has a secrets file yet, so every consumer reads its hand-placed fallback.
 
 | Host | Recipient | Next step |
 |------|-----------|-----------|
 | thor | `&thor` in `.sops.yaml` | create `secrets/hosts/thor.yaml` |
-| mimir | – | `just host-age mimir` (mimir must be reachable), then the full enrolment |
+| mimir | `&mimir` in `.sops.yaml` | create `secrets/hosts/mimir.yaml` with the Waypoint token |
 | syn0201 | – | generate a user age key on syn0201, then the full enrolment |
 
 ## Edit a secret
@@ -76,8 +76,8 @@ meraki-vpn.env: |                 # thor
   MERAKI_PASSWORD=...
   MERAKI_PSK=...
 github-runner:                    # mimir
-  token: github_pat_...           # veyr-lang runners
-  waypoint: github_pat_...        # Waypoint-Interactive runners
+  waypoint: github_pat_...        # Waypoint-Interactive organization runners
+  lg2m: github_pat_...            # lg2m repository runners (only once lg2mRepos is non-empty)
 ```
 
 ## Migrations
@@ -87,21 +87,23 @@ one, run `just test`, verify, run `just switch`, and only *then* delete the old 
 
 ### mimir: runner tokens
 
-`hosts/mimir/runner-tokens.nix` switches both fleets to sops as soon as
-`secrets/hosts/mimir.yaml` exists. There's no option to flip.
+`hosts/mimir/waypoint-token.nix` switches the Waypoint runners to sops as soon
+as `secrets/hosts/mimir.yaml` exists. There's no option to flip.
 
-1. Copy the current tokens into the new file before committing it:
+1. Copy the current Waypoint token into the new file before committing it:
 
    ```sh
-   ssh mimir sudo cat /etc/github-runner/mimir.token   # → github-runner.token
    ssh mimir sudo cat /etc/idle-ci/github-token        # → github-runner.waypoint
    ```
 
-2. `just deploy-test mimir`, then check that every runner is still registered:
-   `ssh mimir systemctl status 'github-runner-*'`. Also check that the runners show as
-   Idle on GitHub.
+2. `just deploy-test mimir`, then check that both runners are still registered:
+   `ssh mimir systemctl status 'github-runner-waypoint-*'`. Also check that they show
+   as Idle on GitHub.
 3. `just deploy mimir`
-4. Remove the old files: `ssh mimir sudo rm -r /etc/github-runner /etc/idle-ci`
+4. Remove the old file: `ssh mimir sudo rm -r /etc/idle-ci`
+
+`github-runner.lg2m` is only needed once `lg2mRepos` lists a repository
+([CI runners](ci-runners.md#add-an-lg2m-repository)).
 
 ### thor: Meraki VPN
 

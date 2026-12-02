@@ -3,7 +3,7 @@
 # lives:
 #
 #   my.secrets.sshKeys = [ "github" "codeberg" ];   # -> ~/.ssh/<name>_ed25519
-#   sops.secrets."github-runner/token" = { };       # plain sops-nix for the rest
+#   sops.secrets."myservice/api-key" = { };         # plain sops-nix for the rest
 #
 # Secrets come from secrets/hosts/<hostName>.yaml, encrypted to the admin key
 # and this host's SSH host key, and are decrypted with

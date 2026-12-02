@@ -1,4 +1,6 @@
-# Separate persistent fast/full queues; tokens remain root-private runtime files.
+# Waypoint-Interactive organization runners: separate persistent fast/full
+# queues. Kept free of my.* options so tests/waypoint-runner-workspace.nix can
+# import it on its own; the token is wired in ./waypoint-token.nix.
 { lib, pkgs, ... }:
 let
   runner =
@@ -14,7 +16,7 @@ let
       inherit name user;
       group = user;
       url = "https://github.com/Waypoint-Interactive";
-      # Set by ./runner-tokens.nix (sops once mimir is enrolled).
+      # Set by ./waypoint-token.nix (sops once mimir is enrolled).
       tokenFile = lib.mkDefault "/etc/idle-ci/github-token";
       tokenType = "auto";
       ephemeral = false;

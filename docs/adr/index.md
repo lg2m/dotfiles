@@ -21,7 +21,7 @@ effect today.
 | [0010](0010-validate-generated-config.md) | Generated app configs are validated in flake checks |
 | [0011](0011-theme.md) | One theme module, no theming framework |
 | [0012](0012-tailnet-firewall.md) | The tailnet is trusted at the firewall; Tailscale ACLs gate it |
-| [0013](0013-waypoint-runner.md) | Waypoint CI runs on persistent, trusted runners on mimir |
+| [0013](0013-ci-runners.md) | CI runners on mimir: org-wide for Waypoint, per-repository for lg2m |
 
 ## Writing one
 
