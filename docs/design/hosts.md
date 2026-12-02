@@ -8,7 +8,7 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
 | Host | Kind | Platform | Role | Desktop | Profiles | Deploy | sops |
 |------|------|----------|------|---------|----------|--------|------|
 | **thor** | nixos | x86_64-linux | Primary workstation: NVIDIA GPU, development, gaming | Hyprland (SDDM autologin) | `nixos/workstation`, `nixos/docker`, `nixos/gaming`, `desktop/hyprland`; Home Manager: `home/dev`, `home/docker` | local `just switch` | recipient in `.sops.yaml`; no secrets file yet |
-| **mimir** | nixos | x86_64-linux | Always-on AMD box: GitHub Actions runners (Waypoint, lg2m), opencode server on the tailnet | Plasma 6 | `nixos/workstation`, `nixos/docker`, `nixos/always-on`, `desktop/plasma`; Home Manager: `home/dev`, `home/docker` | `just deploy mimir` | recipient in `.sops.yaml`; no secrets file yet |
+| **mimir** | nixos | x86_64-linux | Always-on AMD box: GitHub Actions runners (Waypoint, lg2m), opencode server on the tailnet | Plasma 6 | `nixos/workstation`, `nixos/docker`, `nixos/always-on`, `desktop/plasma`; Home Manager: `home/dev`, `home/docker` | `just deploy mimir` | enrolled (`secrets/hosts/mimir.yaml`) |
 | **syn0201** | home | x86_64-linux | Corporate laptop; only `~` is managed | (corporate) | `home/dev`, `home/gui` | local `just switch` | not enrolled (user age key needed) |
 
 ## thor

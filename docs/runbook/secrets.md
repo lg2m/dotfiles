@@ -11,12 +11,12 @@ Run everything from the repo root with the devShell loaded (`direnv allow` or
 
 ## Current state
 
-No host has a secrets file yet, so every consumer reads its hand-placed fallback.
+mimir is enrolled. The other hosts have no secrets file yet, so their consumers read the hand-placed fallbacks.
 
 | Host | Recipient | Next step |
 |------|-----------|-----------|
 | thor | `&thor` in `.sops.yaml` | create `secrets/hosts/thor.yaml` |
-| mimir | `&mimir` in `.sops.yaml` | create `secrets/hosts/mimir.yaml` with the Waypoint token |
+| mimir | `&mimir` in `.sops.yaml` | enrolled: `github-runner.waypoint` |
 | syn0201 | – | generate a user age key on syn0201, then the full enrolment |
 
 ## Edit a secret
