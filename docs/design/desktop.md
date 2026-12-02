@@ -15,8 +15,12 @@ Switching a host's desktop means changing two imports:
 ../../profiles/desktop/hyprland/nixos.nix
 
 # hosts/<name>/home.nix
-../../profiles/desktop/hyprland/home.nix
 ```
+
+Each desktop's HM half imports `profiles/home/gui.nix` (fonts, terminal,
+rice, desktop apps) and links the wallpaper collection to `~/Pictures/wallpapers`.
+Hosts whose desktop isn't managed here, like the corp laptop or a Mac, import
+`gui.nix` on its own.
 
 ## Hyprland
 

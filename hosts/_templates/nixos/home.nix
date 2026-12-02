@@ -3,8 +3,8 @@ _: {
   imports = [
     ../../users/zmeyer/home.nix
     ../../profiles/home/dev.nix
-    # ../../profiles/home/gui.nix
-    # ../../profiles/desktop/hyprland/home.nix
+    # ../../profiles/home/gui.nix               # GUI without a managed desktop
+    # ../../profiles/desktop/hyprland/home.nix  # includes gui.nix
   ];
 
   # Standalone Home Manager (inventory kind = "home") also wants:

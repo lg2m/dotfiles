@@ -2,6 +2,10 @@
 # Monitors/startup are machine-specific: set my.hyprland.* in the host.
 { lib, ... }:
 {
+  imports = [ ../../home/gui.nix ];
+
+  home.file."Pictures/wallpapers".source = ../../../wallpapers;
+
   my = {
     appearance.enable = lib.mkDefault true;
 

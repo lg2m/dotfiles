@@ -33,7 +33,6 @@ in
     lib.mkMerge [
       {
         system.primaryUser = cfg.username;
-        time.timeZone = lib.mkDefault "America/Los_Angeles";
         environment.systemPackages = [ pkgs.nh ];
       }
 

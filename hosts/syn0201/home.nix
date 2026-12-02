@@ -5,14 +5,12 @@
   imports = [
     ../../users/zmeyer/home.nix
     ../../profiles/home/dev.nix
+    ../../profiles/home/gui.nix
   ];
 
   my = {
-    fonts.enable = true;
-    ghostty = {
-      enable = true;
-      installPackage = false; # corp-installed; manage config only
-    };
+    ghostty.installPackage = false; # corp-installed; manage config only
+    rice.enable = false;
   };
 
   programs.home-manager.enable = true;
@@ -23,10 +21,6 @@
       SHELL = "${config.home.profileDirectory}/bin/zsh";
       TERMINAL = "ghostty";
     };
-    packages = with pkgs; [
-      audacity
-      flameshot
-      spotify
-    ];
+    packages = [ pkgs.flameshot ];
   };
 }

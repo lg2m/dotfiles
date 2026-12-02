@@ -9,4 +9,5 @@
   };
 
   programs.zsh.enable = lib.mkDefault true;
+  time.timeZone = lib.mkDefault "America/Los_Angeles";
 }

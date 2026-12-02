@@ -1,9 +1,8 @@
-{ pkgs, ... }:
-{
+_: {
   imports = [
     ../../users/zmeyer/home.nix
     ../../profiles/home/dev.nix
-    ../../profiles/home/gui.nix
+    ../../profiles/home/docker.nix
     ../../profiles/desktop/plasma/home.nix
   ];
 
@@ -15,9 +14,5 @@
     browser.enable = true;
   };
 
-  home = {
-    file."Pictures/wallpapers".source = ../../wallpapers;
-    stateVersion = "25.05";
-    packages = with pkgs; [ docker-compose ];
-  };
+  home.stateVersion = "25.05";
 }

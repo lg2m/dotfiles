@@ -1,4 +1,6 @@
-# Machine with a graphical session: fonts, terminal, desktop apps.
+# Graphical session on any OS, whoever owns the desktop: fonts, terminal,
+# desktop apps. Desktop profiles (profiles/desktop/*/home.nix) import this;
+# hosts without a managed desktop (corp laptop, Mac) import it directly.
 { lib, pkgs, ... }:
 {
   my = {

@@ -40,7 +40,7 @@ mentions a specific host.
 | `users/<name>/` | identity (`default.nix`) + per-platform account modules | hosts |
 | `profiles/nixos/` | NixOS bundles: `base`, `workstation`, `quiet-boot`, `docker`, `always-on`, `gaming` | hosts |
 | `profiles/darwin/` | nix-darwin bundles: `base` | hosts |
-| `profiles/home/` | HM bundles: `base` (shell), `dev`, `gui` | host `home.nix` |
+| `profiles/home/` | HM bundles: `base` (shell), `dev`, `gui` (graphical session; desktop profiles import it), `docker` | host `home.nix` |
 | `profiles/desktop/<de>/` | desktop pairs: `nixos.nix` + `home.nix` | hosts |
 | `modules/common/` | system modules valid on NixOS **and** darwin | `lib/` (all system hosts) |
 | `modules/nixos/` | NixOS-only system modules | `lib/` (NixOS) |

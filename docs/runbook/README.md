@@ -95,7 +95,7 @@ just gc 3 3d
 | Change | File |
 |--------|------|
 | Add a package for one machine | `hosts/<host>/home.nix` → `home.packages` |
-| Add a package everywhere | `profiles/home/{base,dev,gui}.nix` |
+| Add a package everywhere | `profiles/home/{base,dev,gui,docker}.nix` |
 | Toggle a tool (e.g. codex) | `hosts/<host>/home.nix` → `my.ai.oai.codex.enable` |
 | New reusable tool with config | new module `modules/home/common/<name>.nix` ([conventions](../design/module-conventions.md)) |
 | Monitor layout | `hosts/<host>/home.nix` → `my.hyprland.monitors` |

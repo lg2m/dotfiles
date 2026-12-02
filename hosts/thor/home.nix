@@ -3,7 +3,7 @@
   imports = [
     ../../users/zmeyer/home.nix
     ../../profiles/home/dev.nix
-    ../../profiles/home/gui.nix
+    ../../profiles/home/docker.nix
     ../../profiles/desktop/hyprland/home.nix
   ];
 
@@ -53,7 +53,6 @@
   };
 
   home = {
-    file."Pictures/wallpapers".source = ../../wallpapers;
     stateVersion = "25.05";
 
     packages = with pkgs; [
@@ -64,8 +63,7 @@
       teams-for-linux
       vscode
 
-      # Containers / secrets / media
-      docker-compose
+      # Secrets / media
       doppler
       ffmpeg-full
       juce
