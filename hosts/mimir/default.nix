@@ -1,6 +1,7 @@
 # mimir: always-on AMD box. GitHub Actions runners, headless opencode server,
 # Plasma for occasional local use.
-_: {
+{ config, ... }:
+{
   imports = [
     ../../users/zmeyer/nixos.nix
     ../../profiles/nixos/workstation.nix
@@ -23,7 +24,7 @@ _: {
 
   services.openssh = {
     openFirewall = false; # reachable over tailscale only
-    settings.AllowUsers = [ "zmeyer" ];
+    settings.AllowUsers = [ config.my.core.username ];
   };
 
   programs.mosh = {
@@ -33,7 +34,7 @@ _: {
 
   my.opencode-server = {
     enable = true;
-    user = "zmeyer";
+    user = config.my.core.username;
   };
 
   system.stateVersion = "25.05";

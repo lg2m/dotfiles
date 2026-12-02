@@ -50,6 +50,8 @@ let
           "/tmp"
           "/var/tmp"
         ];
+        # mkForce: upstream github-runner sets Restart = "no" for non-ephemeral
+        # runners; these are persistent, so restart them on failure instead.
         Restart = lib.mkForce "on-failure";
         RestartSec = 10;
       };

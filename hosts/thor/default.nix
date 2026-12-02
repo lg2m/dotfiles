@@ -1,5 +1,6 @@
 # thor: primary workstation (NVIDIA, Hyprland, gaming, dev).
-_: {
+{ config, ... }:
+{
   imports = [
     ../../users/zmeyer/nixos.nix
     ../../profiles/nixos/workstation.nix
@@ -10,12 +11,11 @@ _: {
     ./hardware.nix
     ./storage.nix
     ./networking.nix
-    ./waygate.nix
   ];
 
   services.displayManager.autoLogin = {
     enable = true;
-    user = "zmeyer";
+    user = config.my.core.username;
   };
   services.gnome.gnome-keyring.enable = true;
   services.gnome.gcr-ssh-agent.enable = false;
@@ -26,8 +26,6 @@ _: {
       enable = true;
       enable32Bit = true;
     };
-    # Renders on the AMD iGPU (Waydroid can't use NVIDIA); see modules/nixos/waydroid.nix.
-    waydroid.enable = true;
   };
 
   system.stateVersion = "25.05";

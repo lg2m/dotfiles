@@ -25,7 +25,7 @@ let
   '';
 in
 {
-  options.my.yazi.enable = lib.mkEnableOption "";
+  options.my.yazi.enable = lib.mkEnableOption "yazi terminal file manager";
 
   config = lib.mkIf cfg.enable {
     home.packages = [

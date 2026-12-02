@@ -1,7 +1,7 @@
 # Hyprland desktop, system half. Pair with ./home.nix.
 { lib, ... }:
 {
-  my.hyprland.enable = true;
+  my.hyprland.enable = lib.mkDefault true;
 
   services = {
     xserver.enable = lib.mkDefault true;

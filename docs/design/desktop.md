@@ -24,13 +24,13 @@ Switching a host's desktop means changing two imports:
 
 | What | Where |
 |------|-------|
-| Reusable system foundations (portal, xwayland, gpu-screen-recorder caps) | `modules/nixos/hyprland/` (`my.hyprland.enable`) |
+| Reusable system foundations (portal, xwayland, gpu-screen-recorder caps) | `modules/nixos/hyprland.nix` (`my.hyprland.enable`) |
 | Reusable session config (look and feel, binds, rules, env) | `modules/home/linux/hyprland/base.nix` |
-| Session components (eww, mako, hypridle, hyprlock, vicinae, awww, screenshot, screencast, clipboard, thunar, waydroid) | `modules/home/linux/hyprland/<component>/` (`my.hyprland.<component>.enable`) |
-| Session daemons (polkit agent, OSD, night light, colour picker) | `modules/home/linux/hyprland/services/` (`my.hyprland.services.<x>.enable`) |
-| Compositor plugins (Hyprspace overview) | `modules/home/linux/hyprland/plugins/` (`my.hyprland.plugins.<x>.enable`) |
-| GTK / Qt / icons / cursor | `modules/home/linux/appearance/` (`my.appearance.enable`) |
-| Colours, fonts, radius, gaps | `modules/home/common/theme/` (`my.theme`, ADR 0014) |
+| Session components (eww, mako, hypridle, hyprlock, vicinae, awww, screenshot, screencast, clipboard, thunar) | `modules/home/linux/hyprland/<component>.nix`, or `<component>/` with assets (eww) (`my.hyprland.<component>.enable`) |
+| Session daemons (polkit agent, OSD, night light, colour picker) | `modules/home/linux/hyprland/services.nix` (`my.hyprland.services.<x>.enable`) |
+| Compositor plugins (Hyprspace overview) | `modules/home/linux/hyprland/plugins.nix` (`my.hyprland.plugins.<x>.enable`) |
+| GTK / Qt / icons / cursor | `modules/home/linux/appearance.nix` (`my.appearance.enable`) |
+| Colours, fonts, radius, gaps | `modules/home/common/theme.nix` (`my.theme`, ADR 0014) |
 | "A Hyprland desktop" (SDDM, default session, which components) | `profiles/desktop/hyprland/` |
 | Monitor layout, tiling layout, startup apps, autologin | `hosts/<name>/` |
 

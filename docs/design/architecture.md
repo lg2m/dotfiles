@@ -88,7 +88,7 @@ For `kind = "nixos"` (`lib.mkNixos`):
 | Fact | Consumed by | Result |
 |------|-------------|--------|
 | `sshFrom` + `userKey` | `users/zmeyer/nixos.nix` | `authorized_keys` on the target |
-| `sshFrom` + `userKeyFile` | `modules/home/common/ssh` | `Host <target>` blocks on the source |
+| `sshFrom` + `userKeyFile` | `modules/home/common/ssh.nix` | `Host <target>` blocks on the source |
 | `hostKey` | `.sops.yaml` (by hand, `just host-age`) | who can decrypt the host's secrets |
 | `deploy.target` | `justfile` | `just deploy <host>` |
 | `kind` | `lib/`, `justfile` | which builder / switch command |

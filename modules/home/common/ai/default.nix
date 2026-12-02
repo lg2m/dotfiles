@@ -1,13 +1,13 @@
 # Home Manager AI tooling, grouped by vendor. Every tool has its own enable.
 {
   imports = [
-    ./anthropic
-    ./aseprite-mcp
-    ./google
-    ./herdr
-    ./oai
+    ./anthropic.nix
+    ./aseprite-mcp.nix
+    ./google.nix
+    ./herdr.nix
+    ./oai.nix
     ./opencode
-    ./pi
-    ./xai
+    ./pi.nix
+    ./xai.nix
   ];
 }

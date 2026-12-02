@@ -12,7 +12,7 @@ theme with a black background. Changing a colour meant grepping.
 
 ## Decision
 
-`modules/home/common/theme` declares `my.theme`: a data-only module (like
+`modules/home/common/theme.nix` declares `my.theme`: a data-only module (like
 `my.identity`) with the variant (`main` / `moon`), the palette as `colors`
 (bare hex), `hex` (`#rrggbb`) and `rgb` (`[ r g b ]`), fonts, corner radius,
 gap and opacity, plus the matching upstream tmTheme.

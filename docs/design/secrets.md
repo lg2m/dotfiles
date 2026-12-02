@@ -13,9 +13,9 @@ secrets/hosts/<host>.yaml   encrypted YAML (values encrypted, keys readable)
 secrets/home/<host>.yaml    same, for standalone Home Manager hosts
 secrets/common.yaml         shared by all system hosts (rare)
 
-modules/nixos/secrets       NixOS: my.secrets → sops-nix
-modules/darwin/secrets      darwin: same interface
-modules/home/common/secrets standalone HM: same interface (user age key)
+modules/nixos/secrets.nix       NixOS: my.secrets → sops-nix
+modules/darwin/secrets.nix      darwin: same interface
+modules/home/common/secrets.nix standalone HM: same interface (user age key)
 ```
 
 ## Keys

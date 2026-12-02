@@ -3,18 +3,17 @@
   imports = [
     ./base.nix
 
-    ./awww
-    ./clipboard
+    ./awww.nix
+    ./clipboard.nix
     ./eww
-    ./hypridle
-    ./hyprlock
-    ./mako
-    ./plugins
-    ./screencast
-    ./screenshot
-    ./services
-    ./thunar
-    ./vicinae
-    ./waydroid
+    ./hypridle.nix
+    ./hyprlock.nix
+    ./mako.nix
+    ./plugins.nix
+    ./screencast.nix
+    ./screenshot.nix
+    ./services.nix
+    ./thunar.nix
+    ./vicinae.nix
   ];
 }

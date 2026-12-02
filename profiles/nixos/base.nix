@@ -8,6 +8,7 @@
   my = {
     core.enable = lib.mkDefault true;
     dbus.enable = lib.mkDefault true;
+    nix.enable = lib.mkDefault true;
     networkmanager.enable = lib.mkDefault true;
     sudo-rs.enable = lib.mkDefault true;
     systemd-boot.enable = lib.mkDefault true;

@@ -6,7 +6,7 @@
     appearance.enable = lib.mkDefault true;
 
     hyprland = {
-      enable = true;
+      enable = lib.mkDefault true;
       clipboard.enable = lib.mkDefault true;
       eww.enable = lib.mkDefault true;
       hypridle.enable = lib.mkDefault true;

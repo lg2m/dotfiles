@@ -1,7 +1,7 @@
 { ... }:
 {
   imports = [
-    ./git
-    ./jj
+    ./git.nix
+    ./jj.nix
   ];
 }

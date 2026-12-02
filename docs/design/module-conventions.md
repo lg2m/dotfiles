@@ -59,14 +59,20 @@ Rules:
   identity/data-only modules like `my.identity`, `my.theme` and `my.secrets`, which
   declare options and never emit config on their own.
 - **No hidden enables:** a module must not set another module's `enable`.
-  That's what profiles are for.
+  That's what profiles are for (e.g. `my.nix.enable` lives in
+  `profiles/{nixos,darwin}/base.nix`, not in `my.core`).
 - **No hardcoded user:** use `config.my.core.username` (system) or
-  `config.home.username` / `config.my.identity` (HM).
+  `config.home.username` / `config.my.identity` (HM). This applies to hosts too.
 - **No host names in modules:** if behavior differs per host, add an option
   and set it in `hosts/<name>/`.
-- **Layout:** `modules/<area>/<name>/default.nix` when it has assets
-  (configs, themes), otherwise `modules/<area>/<name>.nix`. Names starting
-  with `_` are ignored by `importTree`.
+- **Layout:** `modules/<area>/<name>.nix` by default. Use a directory
+  `modules/<area>/<name>/default.nix` only when the module ships assets
+  (configs, themes, scripts) or groups sub-modules (`ai/`, `vcs/`,
+  `hyprland/`). Names starting with `_` are ignored by `importTree`.
+- **Option docs:** every `mkEnableOption` gets a description; it shows up in
+  option docs and the REPL.
+- **Platform guards:** modules under `linux/` or `darwin/` are only loaded on
+  that platform, so don't assert the platform inside them.
 - **Secrets:** never read secret values at eval time. Take a *path*
   (`config.sops.secrets.<x>.path`) and pass it to the service.
 
@@ -85,7 +91,9 @@ Rules:
 - Only explicit `imports`, no `readDir` (ADR 0004).
 - Split big hosts by concern: `hardware.nix`, `storage.nix`,
   `networking.nix`, `<service>.nix`.
-- `lib.mkForce` in a host is a smell; fix the profile instead.
+- `lib.mkForce` in a host is a smell; fix the profile instead. When it
+  overrides an upstream NixOS module (not ours), keep it and add a comment
+  saying why.
 
 ## Packages
 

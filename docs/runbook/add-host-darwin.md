@@ -20,7 +20,7 @@ Pick one and write down which:
 | Upstream (recommended) | `curl -L https://nixos.org/nix/install \| sh -s -- --daemon` | nothing (nix-darwin manages Nix) |
 | Determinate | `curl -fsSL https://install.determinate.systems/nix \| sh -s -- install` | `my.core.determinateNix = true;` |
 
-With Determinate, put the equivalent of `modules/common/nix` into
+With Determinate, put the equivalent of `modules/common/nix.nix` into
 `/etc/nix/nix.custom.conf` by hand (`trusted-users = root zmeyer`).
 
 Enable flakes for the bootstrap if needed:

@@ -49,7 +49,6 @@
         }
       ];
       startup = [ "goxlr-daemon" ];
-      waydroid.enable = true;
     };
   };
 

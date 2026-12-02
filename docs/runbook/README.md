@@ -97,7 +97,7 @@ just gc 3 3d
 | Add a package for one machine | `hosts/<host>/home.nix` → `home.packages` |
 | Add a package everywhere | `profiles/home/{base,dev,gui}.nix` |
 | Toggle a tool (e.g. codex) | `hosts/<host>/home.nix` → `my.ai.oai.codex.enable` |
-| New reusable tool with config | new module in `modules/home/common/<name>/` ([conventions](../design/module-conventions.md)) |
+| New reusable tool with config | new module `modules/home/common/<name>.nix` ([conventions](../design/module-conventions.md)) |
 | Monitor layout | `hosts/<host>/home.nix` → `my.hyprland.monitors` |
 | Who may SSH where | `inventory.nix` → `sshFrom` |
 | Git name/email | `users/zmeyer/default.nix` |
