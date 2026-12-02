@@ -38,15 +38,9 @@ in
       };
     };
 
-    networking.firewall = {
-      enable = true;
-      # NOTE: extraInputRules only takes effect with networking.nftables.enable.
-      # These hosts use the iptables backend, so this is currently inert.
-      # Decide deliberately before switching to trustedInterfaces = [ "tailscale0" ]
-      # (that would open every port to the tailnet). Tracked in docs/plans/progress.md.
-      extraInputRules = ''
-        -A INPUT -i tailscale0 -j ACCEPT
-      '';
-    };
+    # No tailscale0 rule here: tailscaled (netfilter mode "on", the default)
+    # inserts its own ts-input chain that accepts everything on tailscale0, so
+    # tailnet access is governed by Tailscale ACLs. See docs/adr/0012-tailnet-firewall.md.
+    networking.firewall.enable = true;
   };
 }

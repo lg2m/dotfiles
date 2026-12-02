@@ -14,7 +14,8 @@ let
       inherit name user;
       group = user;
       url = "https://github.com/Waypoint-Interactive";
-      tokenFile = "/etc/idle-ci/github-token";
+      # Set by ./runner-tokens.nix (sops once mimir is enrolled).
+      tokenFile = lib.mkDefault "/etc/idle-ci/github-token";
       tokenType = "auto";
       ephemeral = false;
       replace = false;

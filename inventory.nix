@@ -1,4 +1,4 @@
-# Machine inventory: *facts* about each machine (see docs/adr/0007).
+# Machine inventory: *facts* about each machine (see docs/adr/0002-layers-and-inventory.md).
 #
 # Pure data only: no pkgs, no config. Consumed by lib/ to build
 # nixosConfigurations / darwinConfigurations / homeConfigurations, and by
@@ -18,6 +18,8 @@
 #   sshFrom     machines allowed to SSH *into* this one as `user`. Also makes
 #               this machine appear in their ~/.ssh/config.
 #   deploy      { target = "user@host"; } for `just deploy <name>`, or null.
+#   dir         optional: config directory instead of hosts/<name> (used by
+#               flake/checks.nix to build templates/ as stand-in hosts).
 {
   thor = {
     kind = "nixos";

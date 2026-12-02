@@ -10,7 +10,7 @@ let
   home = config.home.homeDirectory;
   self = inventory.${hostName};
 
-  # Machines this one may SSH into: those listing us in `sshFrom` (ADR 0007).
+  # Machines this one may SSH into: those listing us in `sshFrom` (ADR 0002).
   targets = lib.filterAttrs (
     name: h: name != hostName && lib.elem hostName (h.sshFrom or [ ])
   ) inventory;

@@ -1,4 +1,4 @@
-# Single source of truth for colours, fonts and shape (ADR 0014).
+# Single source of truth for colours, fonts and shape (ADR 0011).
 #
 # Data-only like my.identity: it declares options and emits nothing on its
 # own. Modules read `config.my.theme.*` instead of hard-coding hex values, so

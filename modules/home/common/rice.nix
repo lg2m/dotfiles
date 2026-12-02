@@ -207,11 +207,14 @@ in
       };
     };
 
-    home.packages = with pkgs; [
-      pipes-rs
-      cbonsai
-      tty-clock
-      cmatrix
-    ];
+    home.packages =
+      with pkgs;
+      [
+        pipes-rs
+        cbonsai
+      ]
+      # Marked broken on darwin in nixpkgs.
+      ++ lib.optionals stdenv.hostPlatform.isLinux [ tty-clock ]
+      ++ [ cmatrix ];
   };
 }

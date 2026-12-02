@@ -1,4 +1,4 @@
-# sops-nix wrapper for *standalone* Home Manager hosts (ADR 0008).
+# sops-nix wrapper for *standalone* Home Manager hosts (ADR 0006).
 #
 # On NixOS/darwin, secrets are decrypted by the system module instead
 # (modules/nixos/secrets), so this is a no-op there.

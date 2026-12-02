@@ -1,4 +1,4 @@
-# sops creation rules (ADR 0008/0009). Keep recipients in sync with
+# sops creation rules (ADR 0006). Keep recipients in sync with
 # inventory.nix: `just host-age <host>` prints a host's age recipient.
 #
 # After editing recipients, re-encrypt every file:  just secrets-updatekeys
@@ -28,7 +28,7 @@ creation_rules:
   #   key_groups:
   #     - age: [*admin, *syn0201]
 
-  # Shared by all system hosts. Use sparingly (ADR 0009).
+  # Shared by all system hosts. Use sparingly (ADR 0006).
   - path_regex: ^secrets/common\.yaml$
     key_groups:
       - age: [*admin, *thor]

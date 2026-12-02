@@ -12,6 +12,7 @@
     ./hardware.nix
     ./github-runners.nix
     ./waypoint-runner.nix
+    ./runner-tokens.nix
   ];
 
   boot.kernelModules = [ "uinput" ];

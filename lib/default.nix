@@ -44,7 +44,7 @@ let
   # NOTE on structure: the module system orders list-option definitions
   # (e.g. home.packages) by import-tree position. The nesting here and the
   # shapes in hmIntegration/mkHome reproduce the pre-refactor order so the
-  # re-architecture was verifiably zero-diff (ADR 0012). Changing them only
+  # re-architecture was verifiably zero-diff (ADR 0009). Changing them only
   # reorders packages in the profile, which is harmless but shows up in diffs.
   homeLibrary = system: {
     imports = [
@@ -57,8 +57,11 @@ let
     ];
   };
 
+  # A host's config directory. `dir` lets checks build a template as a host.
+  hostDir = name: host: host.dir or (repo + "/hosts/${name}");
+
   homeFor = name: host: [
-    (repo + "/hosts/${name}/home.nix")
+    (hostDir name host + "/home.nix")
     (homeLibrary host.system)
   ];
 
@@ -84,7 +87,7 @@ let
       useGlobalPkgs = true;
       useUserPackages = true;
       users.${host.user} = lib.mkMerge [
-        (import (repo + "/hosts/${name}/home.nix"))
+        (import (hostDir name host + "/home.nix"))
         (homeLibrary host.system)
       ];
     };
@@ -96,7 +99,7 @@ let
       inherit (host) system;
       specialArgs = specialArgsFor name host;
       modules = [
-        (repo + "/hosts/${name}")
+        (hostDir name host)
         nixosLibrary
         {
           networking.hostName = name;
@@ -112,7 +115,7 @@ let
     inputs.nix-darwin.lib.darwinSystem {
       specialArgs = specialArgsFor name host;
       modules = [
-        (repo + "/hosts/${name}")
+        (hostDir name host)
         darwinLibrary
         {
           networking.hostName = name;
