@@ -9,7 +9,7 @@ keys:
 
   # NixOS / darwin hosts: ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
   - &thor age1037a7v3n9h2wlhzncs5qfahuxnmy7ayal7jgkl48zd6xjqvaxssq852vur
-  # - &mimir age1...   # TODO: just host-age mimir
+  - &mimir age1sc8g7nw9lhc7p5flxvmnqeh7yxvg6hdly9mksnk6fg6j6uh6avaqfkkntc
 
   # Standalone Home Manager hosts: user age key on that machine
   # (age-keygen -o ~/.config/sops/age/keys.txt; then age-keygen -y ...)
@@ -20,9 +20,9 @@ creation_rules:
     key_groups:
       - age: [*admin, *thor]
 
-  # - path_regex: ^secrets/hosts/mimir\.yaml$
-  #   key_groups:
-  #     - age: [*admin, *mimir]
+  - path_regex: ^secrets/hosts/mimir\.yaml$
+    key_groups:
+      - age: [*admin, *mimir]
 
   # - path_regex: ^secrets/home/syn0201\.yaml$
   #   key_groups:
@@ -31,4 +31,4 @@ creation_rules:
   # Shared by all system hosts. Use sparingly (ADR 0006).
   - path_regex: ^secrets/common\.yaml$
     key_groups:
-      - age: [*admin, *thor]
+      - age: [*admin, *thor, *mimir]

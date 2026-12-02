@@ -36,8 +36,7 @@
     kind = "nixos";
     system = "x86_64-linux";
     user = "zmeyer";
-    # TODO: `ssh-keyscan -t ed25519 mimir` (was unreachable when this was written)
-    hostKey = null;
+    hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMFKduvzt62vN4EVI6o6oaEssKXbT5ybz/wmm7QdiPZM";
     userKey = null;
     userKeyFile = "id_ed25519";
     sshFrom = [
