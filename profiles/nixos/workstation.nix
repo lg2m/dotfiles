@@ -11,6 +11,7 @@
     bluetooth.enable = lib.mkDefault true;
     fontconfig.enable = lib.mkDefault true;
     pipewire.enable = lib.mkDefault true;
+    zram.enable = lib.mkDefault true;
     onepassword = {
       enable = lib.mkDefault true;
       enableGUI = lib.mkDefault true;
