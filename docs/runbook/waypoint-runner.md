@@ -1,148 +1,107 @@
-# Persistent Waypoint runner on Mimir
+---
+title: Waypoint runners
+description: Operate the two persistent Waypoint-Interactive GitHub Actions runners on mimir.
+---
 
-Mimir registers two persistent runners with the Waypoint-Interactive organization.
-The fast runner is mimir-waypoint, unit github-runner-waypoint-mimir.service, label
-waypoint-trusted (four CPUs/8 GiB). The full runner is mimir-waypoint-full, unit
-github-runner-waypoint-mimir-full.service, label waypoint-full (four CPUs/10 GiB).
-Both remain online and display Idle between jobs. The existing veyr-lang runner services and tokens are unchanged.
+For the design and its trust boundary, see [ADR 0013](../adr/0013-waypoint-runner.md).
+The configuration is `hosts/mimir/waypoint-runner.nix`, and the tokens are wired in
+`hosts/mimir/runner-tokens.nix`.
 
-## Token and repository access
+| Runner | Unit | Label | Limits | Workspace | CI state |
+|--------|------|-------|--------|-----------|----------|
+| `mimir-waypoint` | `github-runner-waypoint-mimir` | `waypoint-trusted` | 4 CPUs, 8 GiB | `/var/lib/waypoint-runner-work` | `/var/lib/waypoint-runner-work-ci-state` |
+| `mimir-waypoint-full` | `github-runner-waypoint-mimir-full` | `waypoint-full` | 4 CPUs, 10 GiB | `/var/lib/waypoint-runner-full-work` | `/var/lib/waypoint-runner-full-work-ci-state` |
 
-Use a fine-grained token whose resource owner is Waypoint-Interactive and whose
-organization Self-hosted runners permission is Read and write. Keep its value only
-in /etc/idle-ci/github-token, root-owned mode0600. No token contents, home WAN
-addresses or provider credentials are committed to Git or evaluated into Nix.
-A repository-only Administration token cannot register an organization runner.
+Both run one job at a time and stay online (Idle) between jobs. Together they're
+capped at 18 GiB, inside the 20 GiB `github-runners` slice they share with the
+veyr-lang runners. Registration state lives in `/var/lib/github-runner/<unit name>`.
 
-Alternatively, the organization New self-hosted runner page supplies a registration
-token. The NixOS module accepts either type automatically, but registration tokens
-expire after one hour and must be refreshed if later reconfiguration needs one.
-An unexpired fine-grained token is simpler for future unattended re-registration.
+## Token
 
-In organization Settings → Actions → Runner groups, limit this runner's group to
-selected repositories: idle only, in the waypoint-ci group. Set Workflow access to
-Selected workflows and allow exactly
-Waypoint-Interactive/idle/.github/workflows/ci.yml@refs/heads/main (heads is plural).
-Move both runners out of Default. The owner confirmed this policy saved on 2026-10-20.
-This external workflow restriction prevents PR-authored workflows from selecting Mimir;
-repository selection and labels alone cannot do that. This host runner has Docker access, which is effectively host-root
-access. It is for reviewed, trusted workloads only; a separate Linux account and
-systemd hardening do not make it a sandbox for malicious code. No deployment or
-production credentials are supplied.
+The runners accept a fine-grained personal access token or a registration token.
 
-Each service handles one job at a time. Their 18 GiB combined hard limit fits inside
-the existing fleet's 20 GiB cap; monitor concurrent veyr-lang usage as well. Separate
-services prevent a long full validation job from blocking the fast PR queue.
-Registration state persists under /var/lib/github-runner/waypoint-mimir; the separate
-workspace is /var/lib/waypoint-runner-work, created by systemd StateDirectory before
-startup namespaces are prepared. Registration-state cleanup cannot delete it;
-workspaces are not fresh VMs. The module cleans its work directory on service start.
+- **Fine-grained token (preferred):** the resource owner is Waypoint-Interactive,
+  with the organization permission *Self-hosted runners: Read and write*. It
+  allows unattended re-registration until it expires. A repository-only
+  Administration token can't register an organization runner.
+- **Registration token:** from the organization's *New self-hosted runner*
+  page. It expires after one hour.
 
-Each service also owns a separate mode0700 persistent StateDirectory,
-/var/lib/waypoint-runner-work-ci-state or /var/lib/waypoint-runner-full-work-ci-state,
-exported as IDLE_CI_STATE_DIR. It is outside both workspace cleaning and credential
-state cleanup. CI stores locked ownership receipts here so a killed job followed by
-runner restart cannot orphan its database. Never delete these directories to make a
-job pass; reconcile exact-owned resources using the application CI procedure.
+Where it lives:
 
-## Build and activate
+- after mimir is enrolled in sops: `github-runner.waypoint` in
+  `secrets/hosts/mimir.yaml` ([Secrets](secrets.md#mimir-runner-tokens)),
+- until then: `/etc/idle-ci/github-token`, owned by root with mode 0600.
 
-On Mimir, from the dotfiles repository root:
+To replace an expired token, update it in sops (or the file) and deploy, or
+`systemctl restart` both units.
 
-```sh
-nix build .#nixosConfigurations.mimir.config.system.build.toplevel --out-link ~/.local/share/idle-ci/mimir-system-persistent
-```
+## GitHub organization settings
 
-Activate the already-built system without a root-side private Git fetch or a boot
-change. This also starts the configured runner:
+These are set outside this repo and are the real access boundary:
 
-```sh
-sudo ~/.local/share/idle-ci/mimir-system-persistent/bin/switch-to-configuration test
-systemctl status github-runner-waypoint-mimir.service
-journalctl -u github-runner-waypoint-mimir.service -n 30 --no-pager
-```
+- **Settings → Actions → Runner groups → `waypoint-ci`**: both runners are in
+  this group, not in Default.
+  - Repository access: selected repositories, `idle` only.
+  - Workflow access: selected workflows, exactly
+    `Waypoint-Interactive/idle/.github/workflows/ci.yml@refs/heads/main`.
+- Workflows opt in by label: fast checks use
+  `[self-hosted, Linux, X64, waypoint-trusted]`, and full qualification uses
+  `[self-hosted, Linux, X64, waypoint-full]`. The CI policy itself (timings,
+  the `full-ci` label, merge gates) is documented in the application repository.
 
-After checking host connectivity and the runner's Idle status in GitHub, persist
-the same system as the boot default:
+Docker access is effectively root on mimir. Only reviewed, trusted workflows
+may run here, and no deployment or production credentials are supplied.
+
+## Deploy changes
+
+Use the normal deploy from a workstation:
 
 ```sh
-sudo nix-env --profile /nix/var/nix/profiles/system --set ~/.local/share/idle-ci/mimir-system-persistent
-sudo ~/.local/share/idle-ci/mimir-system-persistent/bin/switch-to-configuration switch
+just deploy-test mimir
+ssh mimir systemctl status github-runner-waypoint-mimir github-runner-waypoint-mimir-full
+just deploy mimir
 ```
 
-Before persistence, rebooting returns to the previous boot configuration. Once
-persisted, use sudo nixos-rebuild switch --rollback to recover a prior generation.
-This setup needs no idle-ci.service, request.json, manual job admission, extra
-control repository, application-source flake input, local CIDR file or nftables
-backend change. The earlier disposable-controller proposal is superseded.
+Then confirm that both runners are Idle at
+<https://github.com/organizations/Waypoint-Interactive/settings/actions/runners>.
 
-## Jobs and maintenance
+## Maintenance
 
-Fast workflows select [self-hosted, Linux, X64, waypoint-trusted]; full qualification
-selects [self-hosted, Linux, X64, waypoint-full]. Registering a runner
-does not itself change a workflow that still selects ubuntu-24.04. Keep that wiring
-and its actual verification results in the application repository. A running service
-alone does not prove that checkout, native Node actions, Docker or full CI passes.
+- **Runner updates** come from nixpkgs through normal flake updates. Self-update is
+  disabled. GitHub rejects runner versions that are too old, so don't let mimir
+  fall far behind.
+- **The runner disappeared from GitHub** (the registration was deleted): read the unit's
+  journal first (`journalctl -u github-runner-waypoint-mimir -n 100`). The
+  module registers again on start if the token is valid. Never touch the veyr-lang
+  runners' state.
+- **Workspaces** are cleaned when the service starts. They aren't fresh VMs.
+- **CI state directories** hold ownership receipts that let a restarted job
+  clean up after a killed one. Never delete them to make a job pass. Reconcile
+  the resources it owns using the application's CI procedure.
 
-Keep the token unexpired and the pinned github-runner package current; GitHub rejects
-old runner versions. For expired credentials, update the protected token file then
-restart the service. If GitHub deleted the runner registration, inspect its journal
-before re-registering; do not delete the other organization's runner state. The
-module disables self-updates, so updates belong in NixOS rebuilds.
+## Why the layout looks like this
 
-Useful pages:
+- The workspace isn't nested inside the registration state. The upstream module
+  clears that state when it re-registers, and systemd needs the workspace to exist
+  before it sets up mount namespaces. A separate `StateDirectory` creates it
+  first.
+- `PrivateTmp` is off, and `/tmp` and `/var/tmp` are explicitly writable, so
+  Docker bind mounts and `nix develop` see the same paths as the host. Without
+  the explicit `ReadWritePaths`, `ProtectSystem = strict` makes `nix develop`
+  fail with a read-only file system error.
 
-- https://github.com/organizations/Waypoint-Interactive/settings/actions/runners
-- https://github.com/settings/personal-access-tokens
-- https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners
+The `waypoint-runner-workspace` flake check (`tests/waypoint-runner-workspace.nix`)
+covers all of this with a stub `Runner.Listener` and no real token. It runs
+three VMs:
 
-## Workspace startup regression
+- the old nested layout, which fails with `226/NAMESPACE`,
+- the layout without `ReadWritePaths`, which fails with a read-only file system,
+- the fixed layout, which starts, survives restarts and registration cleanup, and
+  keeps CI receipts while it clears workspace files.
 
-The workspace must not be nested inside registration state. The upstream module
-clears that state during reconfiguration, and systemd needs the workspace present
-before setting up mount namespaces. An additional StateDirectory creates and owns
-the separate workspace before any startup command runs.
-
-The x86_64-linux flake check waypoint-runner-workspace boots three VMs: the old layout
-reproduces 226/NAMESPACE; the corrected layout starts and restarts after registration
-state cleanup. It uses the real NixOS module and systemd with a stub Runner.Listener;
-no real token or GitHub API request is involved. Run it separately with:
+Run it on its own with:
 
 ```sh
-nix-build --no-out-link tests/waypoint-runner-workspace.nix
+nix build -L .#checks.x86_64-linux.waypoint-runner-workspace
 ```
-
-Both real runners have registered, connected and listened for jobs. Native fast CI
-passed in about two minutes; full qualification remains separate. The VM regression
-also proves persistent CI receipts survive fast/full service restart while ordinary
-workspace files are cleared.
-
-The runner uses the shared /tmp and /var/tmp for Docker bind-path consistency.
-ProtectSystem remains strict, with only the workspace/state and these temporary
-paths writable. Disabling PrivateTmp without explicitly allowing those paths makes
-nix develop fail with a read-only-filesystem error. The VM regression includes
-that broken configuration and verifies temporary-file creation in the fixed service.
-
-Fast PR checks should report stage timings and target 1–3 minutes warm, with a
-five-minute execution budget. Full qualification is requested at merge readiness
-using the full-ci PR label. Manual dispatch is branch diagnostics only.
-Keep the label on during finalization so new commits get fresh full evidence. Both
-verify and verify-full must succeed on the current head before merge. A skipped full
-job does not qualify. See the application CI runbook for the authoritative policy.
-
-## Durable CI state activation
-
-The 2026-10-20 follow-up adds persistent CI state outside workDir. Pure flake
-checks, Nix formatting/deadnix and the real three-VM regression pass, including
-both services preserving a receipt across restart while workspace files disappear.
-The normal host closure is prebuilt at ~/.local/share/idle-ci/mimir-durable-ci-state;
-no Codex-retention override is used. Activate and persist it as owner:
-
-```sh
-sudo nix-env --profile /nix/var/nix/profiles/system --set ~/.local/share/idle-ci/mimir-durable-ci-state
-sudo ~/.local/share/idle-ci/mimir-durable-ci-state/bin/switch-to-configuration switch
-```
-
-Runner registration options and token paths are unchanged. No existing organization
-runner is replaced or re-registered by this state-only change. Check both services
-and GitHub Idle status after activation. Physical host reboot remains separate evidence.

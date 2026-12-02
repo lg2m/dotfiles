@@ -1,4 +1,7 @@
-# Recovery
+---
+title: Recovery
+description: Roll back, boot an older generation, or repair a machine that does not boot.
+---
 
 ## The new generation is broken but the machine is usable
 
@@ -53,7 +56,7 @@ machine, and your machine's `userKey` must be set.
 
 Symptom: activation logs `failed to decrypt` and services are missing
 their secrets. The host key changed. Re-enroll:
-[secrets.md → Add or replace a recipient](secrets.md#add-or-replace-a-recipient).
+[Secrets → Add or replace a recipient](secrets.md#add-or-replace-a-recipient).
 
 ## thor's /data won't unlock
 
@@ -72,7 +75,7 @@ To restore the keyfile, add a fresh one with
 
 ```sh
 git checkout flake.lock      # back to the last working inputs
-just check
+just ci
 ```
 
 Then update inputs one at a time (`just update <input>`) to find the culprit.

@@ -1,47 +1,56 @@
-# Hosts
+---
+title: Hosts
+description: The machines, their roles and per-host notes.
+---
 
-Current machines. The authoritative facts are in [`inventory.nix`](../../inventory.nix);
-this page adds the human context.
+The authoritative facts are in `inventory.nix`. This page adds the human context.
 
 | Host | Kind | Platform | Role | Desktop | Profiles | Deploy | sops |
 |------|------|----------|------|---------|----------|--------|------|
-| **thor** | nixos | x86_64-linux | Primary workstation: NVIDIA GPU, dev, gaming | Hyprland (SDDM autologin) | workstation, docker, gaming, desktop/hyprland | local `just switch` | recipient ready; not enrolled |
-| **mimir** | nixos | x86_64-linux | Always-on AMD box: GitHub Actions runners (veyr-lang), headless opencode server over tailnet | Plasma | workstation, docker, always-on, desktop/plasma | `just deploy mimir` | host key needed |
-| **syn0201** | home | x86_64-linux | Corp-managed laptop; we own `~` only | (corp) | home/dev | local `just switch` | user age key needed |
+| **thor** | nixos | x86_64-linux | Primary workstation: NVIDIA GPU, development, gaming | Hyprland (SDDM autologin) | `nixos/workstation`, `nixos/docker`, `nixos/gaming`, `desktop/hyprland`; Home Manager: `home/dev`, `home/docker` | local `just switch` | recipient in `.sops.yaml`; no secrets file yet |
+| **mimir** | nixos | x86_64-linux | Always-on AMD box: GitHub Actions runners, opencode server on the tailnet | Plasma 6 | `nixos/workstation`, `nixos/docker`, `nixos/always-on`, `desktop/plasma`; Home Manager: `home/dev`, `home/docker` | `just deploy mimir` | not enrolled (host key needed) |
+| **syn0201** | home | x86_64-linux | Corporate laptop; only `~` is managed | (corporate) | `home/dev`, `home/gui` | local `just switch` | not enrolled (user age key needed) |
 
-## Per-host notes
+## thor
 
-### thor
+- `/data` is LUKS2 on the 2 TB Crucial NVMe, unlocked at boot from
+  `/root/.keys/data.key` (`hosts/thor/storage.nix`). Set it up with
+  `scripts/setup-thor-storage`.
+- The 500 GB Samsung NVMe is a Windows disk with its own EFI partition. NixOS
+  doesn't mount it; boot it from the firmware boot menu.
+- Mesh broker ports are open only on `docker0`, and loose reverse-path filtering
+  applies only on `mesh*` bridges (`hosts/thor/networking.nix`).
+- Meraki L2TP VPN through NetworkManager (`my.networkmanager.merakiVpn`). The env
+  file is `/etc/nm-secrets/meraki-vpn.env` until thor is enrolled in sops.
+- Hyprland on a 32:9 monitor with the scrolling layout. App launch binds
+  (Teams, Spotify, Discord) are set in `hosts/thor/home.nix`.
 
-- `/data`: LUKS2 on the 2 TB Crucial NVMe, unlocked at boot from
-  `/root/.keys/data.key` (`hosts/thor/storage.nix`,
-  `scripts/setup-thor-storage`).
-- The 500 GB Samsung NVMe (serial S4P2NF0M304184W, formerly `/scratch`) is a
-  Windows disk with its own EFI partition. NixOS doesn't mount it; boot it from
-  the firmware boot menu.
-- Mesh broker ports open only on `docker0` (`hosts/thor/networking.nix`).
-- Meraki L2TP VPN via NetworkManager (`my.networkmanager.merakiVpn`).
+## mimir
 
-### mimir
+- **veyr-lang runners:** three runners (`mimir`, `mimir-2`, `mimir-3`) in the
+  CPU- and memory-limited `github-runners` slice (`hosts/mimir/github-runners.nix`).
+- **Waypoint runners:** two persistent organization runners
+  (`hosts/mimir/waypoint-runner.nix`, [ADR 0013](../adr/0013-waypoint-runner.md),
+  [runbook](../runbook/waypoint-runner.md)).
+- **Runner tokens** for both fleets are wired in `hosts/mimir/runner-tokens.nix`.
+  Until mimir is enrolled, they're the hand-placed files
+  `/etc/github-runner/mimir.token` and `/etc/idle-ci/github-token`.
+- `opencode serve` listens on `127.0.0.1:4096` and is exposed as
+  `https://mimir.<tailnet>.ts.net` through `tailscale serve`.
+- SSH and mosh are tailnet-only (`openFirewall = false`), key-only, with `AllowUsers zmeyer`.
+- It never sleeps (`profiles/nixos/always-on.nix`).
 
-- 3 GitHub Actions runners in a CPU/memory-limited slice
-  (`hosts/mimir/github-runners.nix`). Token today:
-  `/etc/github-runner/mimir.token`; moves to sops when mimir is enrolled.
-- `opencode serve` on 127.0.0.1:4096, exposed as
-  `https://mimir.<tailnet>.ts.net` via `tailscale serve`.
-- SSH is tailnet-only (`openFirewall = false`), key-only, `AllowUsers zmeyer`.
-- Never sleeps (`profiles/nixos/always-on.nix`).
+## syn0201
 
-### syn0201
-
-- Standalone Home Manager; ghostty is corp-installed (config only).
-- SSH key to reach thor/mimir: `~/.ssh/syn0201_ed25519`.
+- Standalone Home Manager. Ghostty is installed by IT, so Home Manager only writes its
+  config (`my.ghostty.installPackage = false`).
+- It uses `~/.ssh/syn0201_ed25519` to reach thor and mimir.
 
 ## SSH mesh
 
 Derived from `sshFrom` in the inventory:
 
-```
+```text
 syn0201 ──▶ thor
 syn0201 ──▶ mimir
 thor    ──▶ mimir
@@ -49,6 +58,6 @@ thor    ──▶ mimir
 
 ## Adding a machine
 
-See the runbook: [NixOS](../runbook/add-host-nixos.md) ·
-[macOS](../runbook/add-host-darwin.md) ·
-[standalone HM](../runbook/add-host-home.md). Then add a row here.
+Follow the runbook for [NixOS](../runbook/add-host-nixos.md),
+[macOS](../runbook/add-host-darwin.md) or
+[standalone Home Manager](../runbook/add-host-home.md), then add a row here.

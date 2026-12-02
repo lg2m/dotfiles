@@ -1,26 +1,31 @@
-# Desktop environments
+---
+title: Desktop
+description: Desktop profiles, the Hyprland module structure, keybinds, theme and bar.
+---
 
-Desktops are profile pairs (ADR 0006). A host imports zero or one pair.
+Desktops are profile pairs ([ADR 0005](../adr/0005-profiles.md)). A host
+imports zero or one pair.
 
-| Desktop | System half | HM half | Used by |
-|---------|-------------|---------|---------|
+| Desktop | System half | Home Manager half | Used by |
+|---------|-------------|-------------------|---------|
 | Hyprland | `profiles/desktop/hyprland/nixos.nix` | `profiles/desktop/hyprland/home.nix` | thor |
 | Plasma 6 | `profiles/desktop/plasma/nixos.nix` | `profiles/desktop/plasma/home.nix` | mimir |
-| none | – | – | headless / servers |
+| none | – | – | headless machines |
 
-Switching a host's desktop means changing two imports:
+To switch a host's desktop, change both imports:
 
 ```nix
 # hosts/<name>/default.nix
 ../../profiles/desktop/hyprland/nixos.nix
 
 # hosts/<name>/home.nix
+../../profiles/desktop/hyprland/home.nix
 ```
 
-Each desktop's HM half imports `profiles/home/gui.nix` (fonts, terminal,
-rice, desktop apps) and links the wallpaper collection to `~/Pictures/wallpapers`.
-Hosts whose desktop isn't managed here, like the corp laptop or a Mac, import
-`gui.nix` on its own.
+Each desktop's Home Manager half imports `profiles/home/gui.nix` (fonts, terminal,
+rice, desktop apps) and links `wallpapers/` to `~/Pictures/wallpapers`.
+Hosts whose desktop isn't managed here, such as the corporate laptop or a Mac, import
+`gui.nix` directly.
 
 ## Hyprland
 
@@ -37,16 +42,16 @@ Hosts whose desktop isn't managed here, like the corp laptop or a Mac, import
 | Session daemons (polkit agent, OSD, night light, colour picker) | `modules/home/linux/hyprland/services.nix` (`my.hyprland.services.<x>.enable`) |
 | Compositor plugins (Hyprspace overview) | `modules/home/linux/hyprland/plugins.nix` (`my.hyprland.plugins.<x>.enable`) |
 | GTK / Qt / icons / cursor | `modules/home/linux/appearance.nix` (`my.appearance.enable`) |
-| Colours, fonts, radius, gaps | `modules/home/common/theme.nix` (`my.theme`, ADR 0014) |
+| Colours, fonts, radius, gaps | `modules/home/common/theme.nix` (`my.theme`, [ADR 0011](../adr/0011-theme.md)) |
 | "A Hyprland desktop" (SDDM, default session, which components) | `profiles/desktop/hyprland/` |
-| Monitor layout, tiling layout, startup apps, autologin | `hosts/<name>/` |
+| Monitor layout, tiling layout, startup apps, app launch binds, autologin | `hosts/<name>/` |
 
 If a setting would make sense on another Hyprland machine, it belongs in the
 module or profile, not the host.
 
 ### Theme
 
-Everything visual reads `config.my.theme` (ADR 0014): window borders,
+Everything visual reads `config.my.theme` ([ADR 0011](../adr/0011-theme.md)): window borders,
 shadows, the eww bar (`_theme.scss` is generated), mako, hyprlock, vicinae,
 swayosd, satty, GTK/Kvantum, and the terminal apps (ghostty, helix, bat,
 yazi, fzf, starship, zellij, btop, opencode). To retint everything:
@@ -81,22 +86,21 @@ structured data to `my.hyprland.*`, and `core/render.nix` renders it:
 `hyprctl dispatch workspace 3` form errors.
 
 The `hyprland-<host>-<user>` flake check runs `Hyprland --verify-config` on
-the generated file, so `just check` fails if the compositor would reject it
-(including unknown option names). Yazi gets the same treatment:
-`yazi-<host>-<user>` validates `yazi.toml`, `theme.toml`, `keymap.toml` and
-the flavor against the upstream JSON schemas (the `yazi-schemas` flake input,
-pinned to the packaged yazi release). Yazi itself ignores unknown keys, so
-without this a typo just quietly does nothing. Its file icons live as data in
-`modules/home/common/yazi/icons.toml`, using theme role names for colours.
+the generated file, so `just check` and CI fail if the compositor would reject
+it, including unknown option names ([Checks and CI](checks.md)).
 
-Shared binds only cover the session itself. App launchers that are a
-personal choice (chat, music) are host binds; see thor's `home.nix`.
+Shared binds only cover the session itself. App launchers that are a personal
+choice (chat, music) are host binds; see `hosts/thor/home.nix`.
 
 ### Keybinds
 
 | Keys | Action |
 |------|--------|
 | `Super+Space` | Vicinae launcher |
+| `Super+Return` / `Super+B` / `Super+E` | Terminal / browser / file manager (Thunar) |
+| `Super+Shift+Q` / `Super+F` / `Super+Shift+Space` | Close / fullscreen / float window |
+| `Super+1…0` (+`Shift`) | Go to (move window to) workspace |
+| `Super+[` / `Super+]` | Previous / next occupied workspace |
 | `Super+V` / `Super+;` / `Super+Tab` | Clipboard history / emoji / window switcher |
 | `Super+O` | Workspace overview (Hyprspace) |
 | `Super+H/J/K/L` (+`Shift`) | Focus (move) window |
@@ -114,8 +118,12 @@ personal choice (chat, music) are host binds; see thor's `home.nix`.
 | `Super+Shift+R` / `Super+Alt+R` | Record region / output (again to stop) |
 | `Super+Shift+X` | Lock |
 | `Super+N` | Do-not-disturb |
+| `Super+Shift+B` | Restart the bar |
+| `Super+Shift+E` | Exit Hyprland |
 
-### Per-host overrides (HM)
+thor adds `Super+T` / `Super+S` / `Super+D` for Teams, Spotify and Discord.
+
+### Per-host settings
 
 ```nix
 # hosts/thor/home.nix
@@ -176,5 +184,6 @@ just switch
 
 ## Plasma
 
-Plasma manages its own session config, so the HM half is empty. Printing
-(CUPS) comes with the Plasma profile.
+Plasma manages its own session config, so the Home Manager half only imports
+`gui.nix` and links the wallpapers. Printing (CUPS) comes with the Plasma
+system profile.

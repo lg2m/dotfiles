@@ -1,6 +1,9 @@
-# Remote deploy
+---
+title: Remote deploy
+description: Build on this machine and activate on another NixOS host over SSH.
+---
 
-Build on this machine, activate on another NixOS host over SSH (ADR 0010).
+Build on this machine, activate on another NixOS host over SSH ([ADR 0007](../adr/0007-remote-deploy.md)).
 The target comes from `inventory.nix` → `<host>.deploy.target`.
 
 ```sh
@@ -34,11 +37,11 @@ just deploy mimir --show-trace
   cycle / IPMI); it boots the previous default generation.
 - SSH or network is broken after `deploy`: at the console, pick the previous
   generation in the systemd-boot menu (hold Space at boot). See
-  [recovery.md](recovery.md).
+  [Recovery](recovery.md).
 
 Prefer `deploy-test` for anything touching networking, SSH, firewall or tailscale.
 
-## Darwin and standalone HM hosts
+## darwin and standalone Home Manager hosts
 
 Not supported remotely. Run `just switch` on the machine
 (`ssh <host> 'cd ~/Development/repos/github.com/lg2m/dotfiles && git pull && just switch'`).
