@@ -41,13 +41,16 @@ in
 
     logLevel = lib.mkOption {
       type = lib.types.enum [
-        "DEBUG"
-        "INFO"
-        "WARN"
-        "ERROR"
+        "trace"
+        "debug"
+        "info"
+        "warn"
+        "error"
+        "fatal"
+        "none"
       ];
-      default = "INFO";
-      description = "Log level passed to `opencode serve`.";
+      default = "info";
+      description = "Log level passed to `opencode serve` (OpenCode 2 accepts lowercase only).";
     };
 
     tailscaleServe = lib.mkOption {

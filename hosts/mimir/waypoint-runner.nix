@@ -20,7 +20,9 @@ let
       tokenFile = lib.mkDefault "/etc/idle-ci/github-token";
       tokenType = "auto";
       ephemeral = false;
-      replace = false;
+      # Any config change makes the module wipe local state and re-register;
+      # replace lets the new registration take over the existing runner name.
+      replace = true;
       workDir = "/var/lib/${workspace}";
       extraEnvironment.IDLE_CI_STATE_DIR = "/var/lib/${workspace}-ci-state";
       extraLabels = [

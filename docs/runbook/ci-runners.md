@@ -98,6 +98,10 @@ and each lg2m repository's **Settings → Actions → Runners**.
 - **Runner updates** come from nixpkgs through normal flake updates. Self-update is
   disabled. GitHub rejects runner versions that are too old, so don't let mimir
   fall far behind.
+- **Any runner config change re-registers it.** The module wipes the runner's local
+  state when its config changes, then registers again with `--replace`, which
+  takes over the existing name on GitHub. A valid token is therefore needed for
+  every deploy that touches a runner.
 - **A runner disappeared from GitHub**: GitHub deletes the registrations of runners
   that stay offline too long. With a valid token, restarting the unit registers it
   again. If it keeps failing with *"registration has been deleted"*, stop the unit,
