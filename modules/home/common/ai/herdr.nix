@@ -2,12 +2,11 @@
   lib,
   config,
   pkgs,
-  inputs,
   ...
 }:
 let
   cfg = config.my.ai.herdr;
-  opencodeAssets = "${inputs.herdr}/src/integration/assets/opencode";
+  opencodeAssets = "${pkgs.herdr.src}/src/integration/assets/opencode";
 in
 {
   options.my.ai.herdr = {

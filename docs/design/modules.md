@@ -127,7 +127,8 @@ Rules ([ADR 0004](../adr/0004-module-contract.md)):
 - To pin or patch a nixpkgs package, use the same name and take it as an
   argument: `{ foo, ... }: foo.overrideAttrs ...`. The overlay passes the
   nixpkgs version, so this doesn't recurse.
-- Third-party flake packages are re-exported in `overlays/default.nix`.
+- Prefer the nixpkgs package. If a package must come from a flake input,
+  re-export it in `overlays/default.nix`.
 
 ## Theme
 

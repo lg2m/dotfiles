@@ -110,8 +110,8 @@ For the primary user, read `config.my.core.username` (system) or
 `pkgs/by-name/<name>/package.nix` becomes `pkgs.<name>`. If `<name>` already
 exists in nixpkgs, the package receives the nixpkgs version as an argument
 under the same name, so `{ foo, ... }: foo.overrideAttrs ...` doesn't recurse.
-Packages from third-party flake inputs (such as `herdr`) are re-exported here,
-so modules never touch `inputs` for packages. `nix build .#<name>` builds any
+No package comes from a flake input. If one must, re-export it here so
+that modules don't read `inputs` for packages. `nix build .#<name>` builds any
 local package.
 
 ## Module load order

@@ -1,7 +1,7 @@
 # Exposes the overlay and our own packages (pkgs/by-name) as flake outputs.
 { inputs, lib, ... }:
 let
-  overlay = import ../overlays { inherit inputs; };
+  overlay = import ../overlays;
   localNames = builtins.attrNames (
     lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../pkgs/by-name)
   );

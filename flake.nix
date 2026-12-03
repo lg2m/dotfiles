@@ -22,24 +22,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Only consumed by herdr; tracked here so its toolchain stays current.
-    rust-overlay = {
-      url = "github:oxalica/rust-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # JSON schemas for yazi's TOML (flake/checks.nix). Pin to the commit that
     # matches the packaged yazi; `nix flake update yazi-schemas` when it bumps.
     yazi-schemas = {
       url = "github:yazi-rs/schemas/0a86623a771139104eba47c87ef669dfb280c61c";
       flake = false;
-    };
-
-    # Third-party packages (exposed via overlays/default.nix)
-    herdr = {
-      url = "github:herdrdev/herdr/v0.9.5";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.rust-overlay.follows = "rust-overlay";
     };
   };
 
