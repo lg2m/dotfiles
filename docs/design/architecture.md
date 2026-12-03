@@ -67,7 +67,10 @@ For `kind = "nixos"` (`mkNixos`):
 1. `hosts/<name>/default.nix`, and everything it imports (user, profiles, hardware)
 2. every module in `modules/nixos/` and `modules/common/` (inert unless enabled)
 3. `networking.hostName = <name>` and the overlay
-4. Home Manager as a NixOS module, with `useGlobalPkgs = true`, loading
+4. Home Manager as a NixOS module, with `useGlobalPkgs = true` and
+   `backupFileExtension = "hm-backup"` (an unmanaged file in the way is moved
+   aside to `<name>.hm-backup`; if that backup already exists the activation
+   still fails, so delete old backups), loading
    `hosts/<name>/home.nix` plus `modules/home/{common,linux}`
 
 `kind = "darwin"` (`mkDarwin`) is the same, with `modules/darwin/` and

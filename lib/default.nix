@@ -74,6 +74,8 @@ let
           extraSpecialArgs = specialArgsFor name host;
           useGlobalPkgs = true;
           useUserPackages = true;
+          # Move an unmanaged file aside instead of failing the activation.
+          backupFileExtension = lib.mkDefault "hm-backup";
           users.${host.user}.imports = homeModules name host;
         };
       }
