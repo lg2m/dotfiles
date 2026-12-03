@@ -81,6 +81,13 @@ just deploy mimir           # roll out to the other hosts
 git commit -am "chore: update flake inputs"
 ```
 
+CI also does this weekly: `.github/workflows/update.yml` updates the lock
+file on Mondays, runs `just ci` on it, and opens a pull request titled
+`chore: update flake inputs`. Merge it, then `git pull && just diff && just switch`.
+The workflow needs the repository setting *Settings → Actions → General →
+Allow GitHub Actions to create and approve pull requests*. If `just ci` fails
+on the new lock file, the run is red and no pull request opens.
+
 If an update breaks a build, revert the lock file (`git checkout flake.lock`)
 and update inputs one at a time to find the culprit. When yazi changes
 version, update the `yazi-schemas` pin in `flake.nix` to match.
