@@ -15,7 +15,7 @@
 }:
 let
   cfg = config.my.secrets;
-  homeFile = ../../secrets/home + "/${hostName}.yaml";
+  homeFile = ../../../secrets/home + "/${hostName}.yaml";
   standalone = host.kind == "home";
 in
 {
