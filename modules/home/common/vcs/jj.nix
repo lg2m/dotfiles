@@ -2,6 +2,7 @@
 let
   cfg = config.my.vcs.jj;
   id = config.my.identity;
+  reposDir = "${config.home.homeDirectory}/Development/repos";
 in
 {
   options.my.vcs.jj = {
@@ -14,9 +15,16 @@ in
   config = lib.mkIf cfg.enable {
     programs.jujutsu = {
       enable = true;
-      settings.user = {
-        inherit (id) email;
-        name = id.fullName;
+      settings = {
+        user = {
+          inherit (id) email;
+          name = id.fullName;
+        };
+        # Same per-directory emails as git (my.identity.gitIncludes).
+        "--scope" = lib.mapAttrsToList (prefix: email: {
+          "--when".repositories = [ "${reposDir}/${prefix}" ];
+          user.email = email;
+        }) id.gitIncludes;
       };
     };
 
