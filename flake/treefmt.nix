@@ -16,7 +16,8 @@
       settings.global.excludes = [
         "wallpapers/*"
         "*.lock"
-        ".opencode/*"
+        # Vendored agent skills; reformatting them makes every update conflict.
+        ".agents/*"
         "secrets/*"
       ];
       settings.formatter = {
