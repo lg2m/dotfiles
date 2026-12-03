@@ -39,9 +39,20 @@ in
           "difftool \"difftastic\"".cmd =
             "difft --color=auto --background=dark --width=200 \"$LOCAL\" \"$REMOTE\"";
           difftool.prompt = false;
-          diff.tool = "difftastic";
+          diff = {
+            tool = "difftastic";
+            algorithm = "histogram";
+          };
+          branch.sort = "-committerdate";
+          fetch.prune = true;
           init.defaultBranch = "main";
+          # Show the common ancestor in conflicts, and replay a resolution
+          # already made once.
+          merge.conflictStyle = "zdiff3";
+          rerere.enabled = true;
           pull.rebase = true;
+          # pull.rebase refuses a dirty tree otherwise.
+          rebase.autoStash = true;
           push.autoSetupRemote = true;
           user = {
             inherit (id) email;
