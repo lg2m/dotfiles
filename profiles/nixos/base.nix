@@ -37,6 +37,9 @@
 
   security.polkit.enable = lib.mkDefault true;
 
+  # systemd keeps core dumps up to 10% of the disk.
+  systemd.coredump.settings.Coredump.MaxUse = lib.mkDefault "1G";
+
   time.timeZone = lib.mkDefault "America/Los_Angeles";
   console.keyMap = lib.mkDefault "us";
   services.xserver.xkb = {

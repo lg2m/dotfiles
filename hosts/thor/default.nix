@@ -19,6 +19,9 @@
   };
   services.gnome.gnome-keyring.enable = true;
   services.gnome.gcr-ssh-agent.enable = false;
+  # The root disk is small and shared with Steam and build scratch; journald
+  # otherwise keeps up to 4G.
+  services.journald.settings.Journal.SystemMaxUse = "1G";
 
   my = {
     networkmanager.merakiVpn = {
