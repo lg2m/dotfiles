@@ -15,7 +15,6 @@
       jj.enable = lib.mkDefault true;
     };
     yazi.enable = lib.mkDefault true;
-    zellij.enable = lib.mkDefault true;
     zoxide.enable = lib.mkDefault true;
     zsh.enable = lib.mkDefault true;
   };
@@ -30,7 +29,6 @@
     httpie
     hyperfine
     jq
-    mosh
     navi
     procs
     rar

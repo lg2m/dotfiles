@@ -54,7 +54,7 @@ module or profile, not the host.
 Everything visual reads `config.my.theme` ([ADR 0011](../adr/0011-theme.md)): window borders,
 shadows, the eww bar (`_theme.scss` is generated), mako, hyprlock, vicinae,
 swayosd, satty, GTK/Kvantum, and the terminal apps (ghostty, helix, bat,
-yazi, fzf, starship, zellij, btop, opencode). To retint everything:
+yazi, fzf, starship, btop, opencode). To retint everything:
 
 ```nix
 my.theme.variant = "moon";   # Rosé Pine Moon instead of main

@@ -139,7 +139,6 @@ Rules ([ADR 0004](../adr/0004-module-contract.md)):
 |-----------|-------|
 | `hex.<role>` | `#rrggbb` |
 | `colors.<role>` | bare hex, `rrggbb` |
-| `rgb.<role>` | `[ r g b ]` |
 | `name` | `rose-pine` / `rose-pine-moon`, for apps that ship the theme |
 | `tmTheme` | the matching TextMate theme file |
 | `fonts.{mono,sans}` | font names |

@@ -60,13 +60,6 @@ let
 
   palette = variants.${cfg.variant};
 
-  hexPair = s: i: lib.fromHexString (builtins.substring i 2 s);
-  toRgb = hex: [
-    (hexPair hex 0)
-    (hexPair hex 2)
-    (hexPair hex 4)
-  ];
-
   fontType = lib.types.submodule {
     options = {
       name = lib.mkOption { type = lib.types.str; };
@@ -101,13 +94,6 @@ in
       readOnly = true;
       default = lib.mapAttrs (_: c: "#${c}") palette;
       description = "Palette as `#rrggbb`.";
-    };
-
-    rgb = lib.mkOption {
-      type = lib.types.attrsOf (lib.types.listOf lib.types.int);
-      readOnly = true;
-      default = lib.mapAttrs (_: toRgb) palette;
-      description = "Palette as `[ r g b ]` (zellij).";
     };
 
     tmTheme = lib.mkOption {

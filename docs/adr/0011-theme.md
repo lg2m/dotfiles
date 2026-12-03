@@ -14,8 +14,8 @@ grepping.
 ## Decision
 
 `modules/home/common/theme.nix` declares `my.theme`, a data-only module with
-the variant (`main` / `moon`), the palette as `colors` (bare hex), `hex`
-(`#rrggbb`) and `rgb` (`[ r g b ]`), fonts, corner radius, gap, opacity and
+the variant (`main` / `moon`), the palette as `colors` (bare hex) and `hex`
+(`#rrggbb`), fonts, corner radius, gap, opacity and
 the matching upstream tmTheme.
 
 Every module that needs a colour or font reads `config.my.theme`. Apps that

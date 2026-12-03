@@ -11,7 +11,7 @@ in
   config = lib.mkIf cfg.enable {
     security.pam.services.sudo_local = {
       touchIdAuth = lib.mkDefault true;
-      reattach = lib.mkDefault true; # Touch ID inside tmux/zellij
+      reattach = lib.mkDefault true; # Touch ID inside a terminal multiplexer
     };
 
     system.defaults = {

@@ -14,7 +14,7 @@ in
   options.my.cli = {
     enable = lib.mkEnableOption "modern CLI tooling (atuin, carapace, television, nix-index/comma, btop, ...)";
 
-    dev = lib.mkEnableOption "developer TUIs (serie, tuicr, lazydocker, dive, slumber, abtop)";
+    dev = lib.mkEnableOption "developer TUIs (serie, tuicr, lazydocker, dive, abtop)";
   };
 
   config = lib.mkIf cfg.enable (
@@ -118,12 +118,8 @@ in
         home.packages = with pkgs; [
           comma
           duf # df with a table
-          dust # du tree
           gping # ping graph
-          trippy # traceroute/mtr TUI
-          ov # pager with column/section modes
           jless # JSON viewer
-          gum # pretty shell-script prompts
           tlrc # tldr pages
         ];
       }
@@ -169,7 +165,6 @@ in
           [
             serie # git graph TUI
             tuicr # review diffs (agent changes) before committing
-            slumber # HTTP collections in YAML, TUI + CLI
             abtop # top for running AI agents
           ]
           ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
