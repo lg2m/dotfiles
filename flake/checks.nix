@@ -46,9 +46,6 @@ let
   };
   nixosTemplate = my.mkNixos "template-nixos" (templateHost "nixos" "x86_64-linux");
   darwinTemplate = my.mkDarwin "template-darwin" (templateHost "darwin" "aarch64-darwin");
-  # The NixOS template imports ./hardware.nix, which a new host generates with
-  # nixos-generate-config. Stand in for it with the least a system needs.
-
   # Both ways to install Nix on a Mac (docs/runbook/add-host-darwin.md).
   darwinTemplateDrvs = map (c: c.config.system.build.toplevel.drvPath) [
     darwinTemplate
@@ -157,6 +154,31 @@ in
           );
         };
 
+      # treefmt can't parse a justfile, so a broken shebang recipe would only
+      # fail when someone runs it. Render each one and let bash parse it.
+      justfileRecipes =
+        pkgs.runCommand "justfile-recipes"
+          {
+            nativeBuildInputs = [
+              pkgs.just
+              pkgs.jq
+            ];
+          }
+          ''
+            cp ${../justfile} justfile
+            just --dump --dump-format json \
+              | jq -r '.recipes[] | select(.shebang) | [.name] + [.parameters[] | select(.default == null and .kind == "singular") | "x"] | join(" ")' \
+              | while read -r recipe; do
+                # A dry run prints the rendered script on stderr.
+                # shellcheck disable=SC2086
+                just --set host x --dry-run $recipe 2>&1 | bash -n || {
+                  echo "justfile: recipe '$recipe' is not valid bash" >&2
+                  exit 1
+                }
+              done
+            touch $out
+          '';
+
       # Full closures and VM tests: `just check` only.
       heavy =
         forSystem (nixos // darwin // home)
@@ -165,10 +187,16 @@ in
         };
     in
     {
-      checks = light // heavy;
+      checks = light // heavy // { justfile = justfileRecipes; };
 
       # What `just ci` builds: every light check plus formatting. A new check
       # joins CI by being added to `light`.
-      packages.ci = pkgs.linkFarm "ci" (light // { inherit (config.checks) treefmt; });
+      packages.ci = pkgs.linkFarm "ci" (
+        light
+        // {
+          inherit (config.checks) treefmt;
+          justfile = justfileRecipes;
+        }
+      );
     };
 }
