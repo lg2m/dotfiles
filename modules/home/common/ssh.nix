@@ -1,6 +1,7 @@
 {
   lib,
   config,
+  host,
   hostName,
   inventory,
   ...
@@ -8,7 +9,6 @@
 let
   cfg = config.my.ssh;
   home = config.home.homeDirectory;
-  self = inventory.${hostName};
 
   # Machines this one may SSH into: those listing us in `sshFrom` (ADR 0002).
   targets = lib.filterAttrs (
@@ -57,7 +57,7 @@ in
         User = h.user;
         ForwardAgent = false;
         IdentitiesOnly = true;
-        IdentityFile = [ "${home}/.ssh/${self.userKeyFile}" ];
+        IdentityFile = [ "${home}/.ssh/${host.userKeyFile}" ];
       }) targets;
     };
   };

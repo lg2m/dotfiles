@@ -85,7 +85,9 @@ plus the Home Manager module library, with its own `pkgs`. It's exposed as
 | `inventory` | all of `inventory.nix` |
 | `host` | this machine's inventory entry |
 | `hostName` | this machine's name |
-| `username` | `host.user` |
+
+For the primary user, read `config.my.core.username` (system) or
+`config.home.username` (Home Manager) rather than `host.user`.
 
 ## Cross-host data flow
 
@@ -112,8 +114,9 @@ local package.
 ## Module load order
 
 The module system orders list options (such as `home.packages`) by import
-position. `lib/` keeps the Home Manager library sorted by file name, so
-moving a module between `common/` and `linux/` doesn't reorder packages.
-Restructuring `homeLibrary` or `hmIntegration` in `lib/` can still reorder
-lists. That's harmless, but it breaks a zero-diff refactor
+position. `lib/` builds one flat Home Manager module list, the host's
+`home.nix` followed by the library sorted by file name, and uses it for both
+integrated and standalone Home Manager. Moving a module between `common/` and
+`linux/` therefore doesn't reorder packages. Changing the shape of that list
+in `lib/` reorders lists. That's harmless, but it breaks a zero-diff refactor
 ([ADR 0009](../adr/0009-zero-diff-refactors.md)).

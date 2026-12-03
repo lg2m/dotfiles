@@ -35,78 +35,58 @@ let
 
   platformOf = system: if lib.hasSuffix "-darwin" system then "darwin" else "linux";
 
-  # Sort by file/dir name so merge order of list-valued options (e.g.
-  # home.packages) is independent of which platform directory a module is in.
-  byBaseName = lib.sort (a: b: baseNameOf a < baseNameOf b);
+  # Home Manager module library for a platform (ADR 0003). Sorted by file
+  # name so moving a module between common/ and linux/ doesn't reorder list
+  # options such as home.packages.
+  homeLibrary =
+    system:
+    lib.sort (a: b: baseNameOf a < baseNameOf b) (
+      importTree (repo + "/modules/home/common")
+      ++ importTree (repo + "/modules/home/${platformOf system}")
+    );
 
-  # Home Manager module library for a platform (ADR 0003).
-  #
-  # NOTE on structure: the module system orders list-option definitions
-  # (e.g. home.packages) by import-tree position. The nesting here and the
-  # shapes in hmIntegration/mkHome reproduce the pre-refactor order so the
-  # re-architecture was verifiably zero-diff (ADR 0009). Changing them only
-  # reorders packages in the profile, which is harmless but shows up in diffs.
-  homeLibrary = system: {
-    imports = [
-      {
-        imports = byBaseName (
-          importTree (repo + "/modules/home/common")
-          ++ importTree (repo + "/modules/home/${platformOf system}")
-        );
-      }
-    ];
-  };
+  # System module library for "nixos" or "darwin" (ADR 0003).
+  systemLibrary =
+    platform: importTree (repo + "/modules/${platform}") ++ importTree (repo + "/modules/common");
 
   # A host's config directory. `dir` lets checks build a template as a host.
   hostDir = name: host: host.dir or (repo + "/hosts/${name}");
 
-  homeFor = name: host: [
-    (hostDir name host + "/home.nix")
-    (homeLibrary host.system)
-  ];
-
-  # System module libraries (ADR 0003). modules/common goes last so the
-  # order of list definitions from pre-existing modules is unchanged.
-  nixosLibrary = {
-    imports = importTree (repo + "/modules/nixos") ++ importTree (repo + "/modules/common");
-  };
-  darwinLibrary = {
-    imports = importTree (repo + "/modules/darwin") ++ importTree (repo + "/modules/common");
-  };
+  # Everything a host's Home Manager configuration is built from, whether it
+  # runs inside NixOS / nix-darwin or standalone.
+  homeModules = name: host: [ (hostDir name host + "/home.nix") ] ++ homeLibrary host.system;
 
   specialArgsFor = name: host: {
     inherit inputs inventory host;
     hostName = name;
-    username = host.user;
   };
 
-  # Home Manager as a NixOS / nix-darwin module.
-  hmIntegration = name: host: {
-    home-manager = {
-      extraSpecialArgs = specialArgsFor name host;
-      useGlobalPkgs = true;
-      useUserPackages = true;
-      users.${host.user} = lib.mkMerge [
-        (import (hostDir name host + "/home.nix"))
-        (homeLibrary host.system)
-      ];
-    };
-  };
+  # Shared shape of NixOS and nix-darwin systems; Home Manager runs as a
+  # system module with the system's pkgs.
+  systemModules =
+    platform: name: host:
+    [
+      (hostDir name host)
+      {
+        networking.hostName = name;
+        nixpkgs.overlays = overlays;
+        home-manager = {
+          extraSpecialArgs = specialArgsFor name host;
+          useGlobalPkgs = true;
+          useUserPackages = true;
+          users.${host.user}.imports = homeModules name host;
+        };
+      }
+    ]
+    ++ systemLibrary platform;
 
   mkNixos =
     name: host:
     lib.nixosSystem {
       inherit (host) system;
       specialArgs = specialArgsFor name host;
-      modules = [
-        (hostDir name host)
-        nixosLibrary
-        {
-          networking.hostName = name;
-          nixpkgs.overlays = overlays;
-        }
+      modules = systemModules "nixos" name host ++ [
         inputs.home-manager.nixosModules.home-manager
-        (hmIntegration name host)
       ];
     };
 
@@ -114,16 +94,9 @@ let
     name: host:
     inputs.nix-darwin.lib.darwinSystem {
       specialArgs = specialArgsFor name host;
-      modules = [
-        (hostDir name host)
-        darwinLibrary
-        {
-          networking.hostName = name;
-          nixpkgs.hostPlatform = host.system;
-          nixpkgs.overlays = overlays;
-        }
+      modules = systemModules "darwin" name host ++ [
         inputs.home-manager.darwinModules.home-manager
-        (hmIntegration name host)
+        { nixpkgs.hostPlatform = host.system; }
       ];
     };
 
@@ -136,7 +109,7 @@ let
         config.allowUnfree = true;
       };
       extraSpecialArgs = specialArgsFor name host;
-      modules = homeFor name host ++ [ { nixpkgs.overlays = overlays; } ];
+      modules = homeModules name host;
     };
 
   ofKind = kind: lib.filterAttrs (_: h: h.kind == kind) inventory;
