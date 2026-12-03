@@ -28,7 +28,7 @@ nix fmt                 # format
 just ci                 # what CI runs: evaluate every host + cheap checks
 just check              # nix flake check: full builds, VM tests, treefmt
 just drvs               # compare before/after for refactors (must be identical)
-just diff <host>        # nvd diff for behavioral changes
+just diff <host>        # dix diff for behavioral changes
 ```
 
 Don't run `just switch` / `just deploy` unless asked.

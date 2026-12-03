@@ -23,7 +23,7 @@ recipes.
 ```sh
 git clone git@github.com:lg2m/dotfiles.git ~/Development/repos/github.com/lg2m/dotfiles
 cd ~/Development/repos/github.com/lg2m/dotfiles
-direnv allow          # or: nix develop  (just, nh, nvd, nom, sops, age, ssh-to-age)
+direnv allow          # or: nix develop  (just, nh, dix, nom, sops, age, ssh-to-age)
 ```
 
 You only need the sops admin key to *edit* secrets. Restore it from the 1Password item
@@ -39,7 +39,7 @@ just my-age           # must print the &admin recipient in .sops.yaml
 
 ```sh
 $EDITOR hosts/thor/home.nix     # change something
-just diff                       # what changes vs. the running system (nvd)
+just diff                       # what changes vs. the running system (dix)
 just switch                     # build and activate (nixos, darwin or home, from the inventory)
 ```
 

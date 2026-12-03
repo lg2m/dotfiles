@@ -27,8 +27,8 @@
     glab
     just
     linear-cli
+    dix # closure diffs for `just diff`
     nix-output-monitor # `just build` pipes through nom when present
-    nvd
 
     # Language servers (project toolchains belong in per-repo flakes)
     bash-language-server

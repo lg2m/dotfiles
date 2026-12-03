@@ -1,6 +1,6 @@
 ---
 title: "0009. Refactors are verified as zero-diff"
-description: A change called a refactor must not change any host's derivation; behavioural changes are reviewed with nvd.
+description: A change called a refactor must not change any host's derivation; behavioural changes are reviewed with dix.
 ---
 
 - Date: 2026-09-30
@@ -21,7 +21,7 @@ just drvs | diff /tmp/before.txt - && echo zero-diff
 ```
 
 When a change is *meant* to change behaviour, review it with
-`just diff <host>` (nvd) and say in the commit message what changed.
+`just diff <host>` (dix) and say in the commit message what changed.
 
 ## Consequences
 

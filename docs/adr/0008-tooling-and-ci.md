@@ -19,7 +19,7 @@ when someone remembered to run them.
 - **nh** does local switching (diffs, `nh clean`).
 - **treefmt-nix** powers `nix fmt`: nixfmt, deadnix, statix, shfmt and shellcheck.
   Its check is part of `nix flake check`.
-- **The devShell** (`nix develop`, or direnv) provides just, nh, nvd, nom,
+- **The devShell** (`nix develop`, or direnv) provides just, nh, dix, nom,
   sops, age and ssh-to-age.
 - **`nix flake check`** evaluates and builds every host for the current
   system, plus the validation checks ([0010](0010-validate-generated-config.md))

@@ -11,7 +11,7 @@ description: What just check, just ci and the GitHub workflow verify.
 | `just ci` | evaluates every host, then builds the cheap checks | quick local check; identical to CI |
 | `just check` | `nix flake check`: builds everything for this system, including full closures and VM tests | before `just switch` or `just deploy` |
 | `just drvs` | prints every host's derivation path | before and after a refactor ([ADR 0009](../adr/0009-zero-diff-refactors.md)) |
-| `just diff <host>` | nvd package diff vs. the running system (or git `HEAD` for another host) | reviewing a behavioural change |
+| `just diff <host>` | dix package diff vs. the running system (or git `HEAD` for another host) | reviewing a behavioural change |
 
 ## Flake checks
 

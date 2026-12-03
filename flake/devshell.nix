@@ -11,7 +11,7 @@
           pkgs.just
           pkgs.nh
           pkgs.nix-output-monitor
-          pkgs.nvd
+          pkgs.dix
           pkgs.sops
           pkgs.ssh-to-age
         ];

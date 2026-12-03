@@ -90,7 +90,7 @@ diff target=host:
     else
       old=$(nix build "git+file://$PWD?ref=HEAD#$(just _attr {{ target }} | cut -d'#' -f2)" --no-link --print-out-paths)
     fi
-    nvd diff "$old" "$new"
+    dix diff "$old" "$new"
 
 # Print every host's derivation path (for zero-diff refactors, ADR 0009)
 [group('inspect')]
