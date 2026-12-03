@@ -12,9 +12,9 @@ let
 in
 {
   options.my.cli = {
-    enable = lib.mkEnableOption "modern CLI tooling (atuin, carapace, television, nix-index/comma, btop, ...)";
+    enable = lib.mkEnableOption "modern CLI tooling (atuin, carapace, television, nix-index/comma, nix-your-shell, btop, ...)";
 
-    dev = lib.mkEnableOption "developer TUIs (serie, tuicr, lazydocker, dive, abtop)";
+    dev = lib.mkEnableOption "developer tools (worktrunk, serie, tuicr, lazydocker, dive, abtop)";
   };
 
   config = lib.mkIf cfg.enable (
@@ -50,6 +50,17 @@ in
             enable = true;
             enableZshIntegration = true;
           };
+
+          # Keep zsh inside `nix develop` and `nix shell` instead of dropping
+          # into bash, which has no autosuggestions or history search.
+          nix-your-shell = {
+            enable = true;
+            enableZshIntegration = true;
+          };
+
+          # `tv nix-search-tv`: fuzzy search over nixpkgs, NixOS and Home
+          # Manager options.
+          nix-search-tv.enable = true;
 
           # Fuzzy finder with built-in channels (files, git, env, docker, ...).
           # No shell integration: it rebinds Ctrl-R/Ctrl-T over atuin and fzf.
@@ -160,6 +171,12 @@ in
       })
 
       (lib.mkIf cfg.dev {
+        # `wt`: one worktree per branch or agent, with switch, list and merge.
+        programs.worktrunk = {
+          enable = true;
+          enableZshIntegration = true;
+        };
+
         home.packages =
           with pkgs;
           [

@@ -22,6 +22,9 @@
     kustomize
 
     # Project tooling
+    ast-grep # structural search and rewrite; run as `ast-grep`
+    gh
+    glab
     just
     linear-cli
     nix-output-monitor # `just build` pipes through nom when present

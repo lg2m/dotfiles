@@ -26,7 +26,7 @@
     glow
     grex
     gzip
-    httpie
+    xh
     hyperfine
     jq
     navi

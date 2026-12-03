@@ -106,7 +106,6 @@ in
         gca = "git commit --verbose --all";
         gst = "git status";
         gwt = "git worktree";
-        wt = "git worktree";
         k = "kubectl";
 
         # zoxide runs as `cd` (my.zoxide); keep the old name working.
