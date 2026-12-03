@@ -26,7 +26,7 @@ today, so on a Mac only `treefmt` runs.
 | `darwin-<host>` | the darwin system builds (on darwin) | – |
 | `hyprland-<host>-<user>` | Hyprland accepts the generated `hyprland.lua` | yes |
 | `yazi-<host>-<user>` | the yazi TOML and flavor match the upstream schemas | yes |
-| `eval-darwin-template` | `templates/darwin` evaluates as an aarch64-darwin host | yes |
+| `eval-darwin-template` | `templates/darwin` evaluates as an aarch64-darwin host, with and without `my.core.determinateNix` | yes |
 | `waypoint-runner-workspace` | VM test: the Waypoint runner workspace survives restarts and cleanup | – |
 
 "Evaluated only" means CI computes the derivation, which catches every option,

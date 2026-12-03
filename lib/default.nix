@@ -6,7 +6,18 @@ let
 
   repo = ../.;
   inventory = import (repo + "/inventory.nix");
-  overlays = [ inputs.self.overlays.default ];
+
+  # The nixpkgs policy, defined once: every pkgs set in this flake (system
+  # hosts, standalone Home Manager, `perSystem`) gets this overlay and config.
+  overlay = import (repo + "/overlays") { inherit inputs; };
+  nixpkgsConfig.allowUnfree = true;
+  pkgsFor =
+    system:
+    import inputs.nixpkgs {
+      inherit system;
+      overlays = [ overlay ];
+      config = nixpkgsConfig;
+    };
 
   # Recursively collect modules under `dir` in a stable (sorted) order.
   # - `<dir>/<name>/default.nix` → the directory is one module (it owns its imports)
@@ -69,7 +80,10 @@ let
       (hostDir name host)
       {
         networking.hostName = name;
-        nixpkgs.overlays = overlays;
+        nixpkgs = {
+          overlays = [ overlay ];
+          config = nixpkgsConfig;
+        };
         home-manager = {
           extraSpecialArgs = specialArgsFor name host;
           useGlobalPkgs = true;
@@ -105,11 +119,7 @@ let
   mkHome =
     name: host:
     inputs.home-manager.lib.homeManagerConfiguration {
-      pkgs = import inputs.nixpkgs {
-        inherit (host) system;
-        inherit overlays;
-        config.allowUnfree = true;
-      };
+      pkgs = pkgsFor host.system;
       extraSpecialArgs = specialArgsFor name host;
       modules = homeModules name host;
     };
@@ -118,11 +128,9 @@ let
 in
 {
   inherit
-    importTree
-    inventory
     mkDarwin
-    mkHome
-    mkNixos
+    overlay
+    pkgsFor
     ;
 
   nixosConfigurations = lib.mapAttrs mkNixos (ofKind "nixos");

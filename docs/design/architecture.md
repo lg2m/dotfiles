@@ -34,7 +34,7 @@ modules/**             option-gated building blocks under my.* (inert until enab
 |------|----------|---------|
 | `flake.nix` | inputs and the flake-parts module list | – |
 | `flake/` | flake-parts modules: `hosts`, `packages`, `templates`, `treefmt`, `devshell`, `checks` | `flake.nix` |
-| `lib/` | `mkNixos`, `mkDarwin`, `mkHome`, `importTree` | `flake/hosts.nix`, `flake/checks.nix` |
+| `lib/` | the builders (`mkNixos`, `mkDarwin`, `mkHome`) and the nixpkgs policy (`overlay`, `pkgsFor`) | `flake/hosts.nix`, `flake/packages.nix`, `flake/checks.nix` |
 | `inventory.nix` | host facts (pure data) | `lib/`, modules (`inventory`, `host` args), `justfile` |
 | `hosts/<name>/default.nix` | system config for a NixOS or darwin host | `lib/` |
 | `hosts/<name>/home.nix` | Home Manager config for that host | `lib/` |
@@ -67,7 +67,7 @@ For `kind = "nixos"` (`mkNixos`):
 
 1. `hosts/<name>/default.nix`, and everything it imports (user, profiles, hardware)
 2. every module in `modules/nixos/` and `modules/common/` (inert unless enabled)
-3. `networking.hostName = <name>` and the overlay
+3. `networking.hostName = <name>`, the overlay and `allowUnfree`
 4. Home Manager as a NixOS module, with `useGlobalPkgs = true` and
    `backupFileExtension = "hm-backup"` (an unmanaged file in the way is moved
    aside to `<name>.hm-backup`; if that backup already exists the activation
@@ -107,7 +107,9 @@ For the primary user, read `config.my.core.username` (system) or
 
 ## Packages and the overlay
 
-`overlays/default.nix` is applied to every host. Each
+`overlays/default.nix` is applied to every host. `lib/` defines the nixpkgs
+policy once (the overlay and `allowUnfree`) and uses it for system hosts,
+standalone Home Manager and the flake's own `perSystem` packages. Each
 `pkgs/by-name/<name>/package.nix` becomes `pkgs.<name>`. If `<name>` already
 exists in nixpkgs, the package receives the nixpkgs version as an argument
 under the same name, so `{ foo, ... }: foo.overrideAttrs ...` doesn't recurse.

@@ -33,18 +33,22 @@ let
   # Evaluation only (the drvPath, with its context dropped), so this runs on
   # Linux and catches darwin breakage such as a package broken on darwin.
   my = import ../lib { inherit inputs; };
-  darwinTemplate =
-    (my.mkDarwin "template-darwin" {
-      kind = "darwin";
-      system = "aarch64-darwin";
-      user = "zmeyer";
-      dir = ../templates/darwin;
-      hostKey = null;
-      userKey = null;
-      userKeyFile = "id_ed25519";
-      sshFrom = [ ];
-      deploy = null;
-    }).config.system.build.toplevel.drvPath;
+  darwinTemplate = my.mkDarwin "template-darwin" {
+    kind = "darwin";
+    system = "aarch64-darwin";
+    user = "zmeyer";
+    dir = ../templates/darwin;
+    hostKey = null;
+    userKey = null;
+    userKeyFile = "id_ed25519";
+    sshFrom = [ ];
+    deploy = null;
+  };
+  # Both ways to install Nix on a Mac (docs/runbook/add-host-darwin.md).
+  darwinTemplateDrvs = map (c: c.config.system.build.toplevel.drvPath) [
+    darwinTemplate
+    (darwinTemplate.extendModules { modules = [ { my.core.determinateNix = true; } ]; })
+  ];
 in
 {
   perSystem =
@@ -138,7 +142,7 @@ in
         // lib.optionalAttrs (system == "x86_64-linux") {
           waypoint-runner-workspace = import ../tests/waypoint-runner-workspace.nix { inherit pkgs; };
           eval-darwin-template = pkgs.writeText "eval-darwin-template" (
-            builtins.unsafeDiscardStringContext darwinTemplate
+            builtins.unsafeDiscardStringContext (lib.concatLines darwinTemplateDrvs)
           );
         };
     };

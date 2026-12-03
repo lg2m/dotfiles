@@ -1,22 +1,18 @@
 # Exposes the overlay and our own packages (pkgs/by-name) as flake outputs.
 { inputs, lib, ... }:
 let
-  overlay = import ../overlays { inherit inputs; };
+  my = import ../lib { inherit inputs; };
   localNames = builtins.attrNames (
     lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../pkgs/by-name)
   );
 in
 {
-  flake.overlays.default = overlay;
+  flake.overlays.default = my.overlay;
 
   perSystem =
     { system, ... }:
     let
-      pkgs = import inputs.nixpkgs {
-        inherit system;
-        overlays = [ overlay ];
-        config.allowUnfree = true;
-      };
+      pkgs = my.pkgsFor system;
     in
     {
       _module.args.pkgs = pkgs;

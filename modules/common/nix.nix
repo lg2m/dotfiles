@@ -21,8 +21,6 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    nixpkgs.config.allowUnfree = true;
-
     nix = {
       settings = {
         experimental-features = [

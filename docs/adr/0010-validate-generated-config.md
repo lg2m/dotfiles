@@ -22,7 +22,7 @@ that has a validator:
 |-------|----------------|
 | `hyprland-<host>-<user>` | `Hyprland --verify-config` from the package that will run it |
 | `yazi-<host>-<user>` | `check-jsonschema` against the upstream schemas (`yazi-schemas` input, pinned to the packaged yazi) |
-| `eval-darwin-template` | evaluates `templates/darwin` as a stand-in aarch64-darwin host, on Linux |
+| `eval-darwin-template` | evaluates `templates/darwin` as a stand-in aarch64-darwin host, on Linux, for both Nix installers |
 
 New apps with a `--verify`/`--check` mode or a published schema get a check of the
 same shape. The checks are cheap, so CI builds them ([0008](0008-tooling-and-ci.md)).
