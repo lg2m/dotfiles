@@ -1,4 +1,4 @@
-# dotfiles task runner. `just` lists recipes; docs/runbook/README.md explains them.
+# dotfiles task runner. `just` lists recipes; docs/runbook/index.md explains them.
 #
 # Most recipes work on the *current* machine (hostname). Pass a host name to
 # target another one, e.g. `just build mimir`, `just deploy mimir`.
@@ -26,7 +26,8 @@ default:
 switch *args:
     #!/usr/bin/env bash
     set -euo pipefail
-    case "$(just _kind {{ host }})" in
+    kind=$(just _kind {{ host }})
+    case "$kind" in
       nixos)  nh os switch . -H {{ host }} {{ args }} ;;
       darwin) nh darwin switch . -H {{ host }} {{ args }} ;;
       home)   nh home switch . -c "$(just _user {{ host }})@{{ host }}" {{ args }} ;;
@@ -47,7 +48,8 @@ boot *args:
 rollback:
     #!/usr/bin/env bash
     set -euo pipefail
-    case "$(just _kind {{ host }})" in
+    kind=$(just _kind {{ host }})
+    case "$kind" in
       nixos)  sudo nixos-rebuild switch --rollback ;;
       darwin) sudo darwin-rebuild switch --rollback ;;
       home)   home-manager generations | sed -n 2p | awk '{print $NF}' | xargs -I{} {}/activate ;;
@@ -83,7 +85,8 @@ diff target=host:
     set -euo pipefail
     new=$(nix build "$(just _attr {{ target }})" --no-link --print-out-paths)
     if [ "{{ target }}" = "{{ host }}" ]; then
-      case "$(just _kind {{ target }})" in
+      kind=$(just _kind {{ target }})
+      case "$kind" in
         nixos|darwin) old=/run/current-system ;;
         home) old=$(readlink -f ~/.local/state/nix/profiles/home-manager) ;;
       esac
@@ -180,9 +183,10 @@ my-age:
 # Internal
 ####################
 
+# Fails on an unknown host or kind, so no recipe falls through its `case`.
 [private]
 _kind target:
-    @nix eval --raw --impure --expr '(import ./inventory.nix).{{ target }}.kind'
+    @nix eval --raw --impure --expr 'let i = import ./inventory.nix; k = (i.{{ target }} or (throw "{{ target }} is not in inventory.nix")).kind; in if builtins.elem k [ "nixos" "darwin" "home" ] then k else throw ("{{ target }}: unknown kind " + k + " in inventory.nix")'
 
 [private]
 _user target:
@@ -197,7 +201,8 @@ _deploy target:
 _attr target:
     #!/usr/bin/env bash
     set -euo pipefail
-    case "$(just _kind {{ target }})" in
+    kind=$(just _kind {{ target }})
+    case "$kind" in
       nixos)  echo ".#nixosConfigurations.{{ target }}.config.system.build.toplevel" ;;
       darwin) echo ".#darwinConfigurations.{{ target }}.config.system.build.toplevel" ;;
       home)   echo ".#homeConfigurations.\"$(just _user {{ target }})@{{ target }}\".activationPackage" ;;

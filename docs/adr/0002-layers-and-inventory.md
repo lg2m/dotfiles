@@ -32,6 +32,11 @@ and `hostName` to every module. `flake.nix` stays thin; flake-parts modules in
 Cross-host wiring is derived from the inventory: `authorized_keys`, `~/.ssh/config`
 host blocks, `just deploy` targets.
 
+`lib/` validates the inventory before it builds anything. An unknown `kind`,
+or an `sshFrom` entry that names a missing host or a host without a `userKey`,
+stops evaluation with the host and the reason. Without the check, such a typo
+removes the host from every output, or authorises nobody, with no error.
+
 ## Consequences
 
 - Adding a host means one inventory entry plus one `hosts/<name>/` directory.

@@ -5,7 +5,33 @@ let
   inherit (inputs.nixpkgs) lib;
 
   repo = ../.;
-  inventory = import (repo + "/inventory.nix");
+  # A typo in the inventory otherwise fails open: an unknown `kind` drops the
+  # host from every output, and an unknown `sshFrom` name authorises nobody.
+  inventory =
+    let
+      raw = import (repo + "/inventory.nix");
+      kinds = [
+        "nixos"
+        "darwin"
+        "home"
+      ];
+      problems = lib.concatLists (
+        lib.mapAttrsToList (
+          name: host:
+          lib.optional (
+            !lib.elem (host.kind or null) kinds
+          ) "${name}: kind must be one of ${lib.concatStringsSep ", " kinds}"
+          ++ map (
+            from:
+            if !(raw ? ${from}) then
+              "${name}: sshFrom names \"${from}\", which is not in the inventory"
+            else
+              "${name}: sshFrom names \"${from}\", which has no userKey"
+          ) (lib.filter (from: (raw.${from}.userKey or null) == null) (host.sshFrom or [ ]))
+        ) raw
+      );
+    in
+    if problems == [ ] then raw else throw "inventory.nix:\n  ${lib.concatStringsSep "\n  " problems}";
 
   # The nixpkgs policy, defined once: every pkgs set in this flake (system
   # hosts, standalone Home Manager, `perSystem`) gets this overlay and config.

@@ -35,7 +35,7 @@ modules/**             option-gated building blocks under my.* (inert until enab
 | `flake.nix` | inputs and the flake-parts module list | – |
 | `flake/` | flake-parts modules: `hosts`, `packages`, `templates`, `treefmt`, `devshell`, `checks` | `flake.nix` |
 | `lib/` | the builders (`mkNixos`, `mkDarwin`, `mkHome`) and the nixpkgs policy (`overlay`, `pkgsFor`) | `flake/hosts.nix`, `flake/packages.nix`, `flake/checks.nix` |
-| `inventory.nix` | host facts (pure data) | `lib/`, modules (`inventory`, `host` args), `justfile` |
+| `inventory.nix` | host facts (pure data), validated by `lib/` | `lib/`, modules (`inventory`, `host` args), `justfile` |
 | `hosts/<name>/default.nix` | system config for a NixOS or darwin host | `lib/` |
 | `hosts/<name>/home.nix` | Home Manager config for that host | `lib/` |
 | `templates/{nixos,darwin}/` | skeletons to copy when adding a host; the darwin one is evaluated by checks | you, `flake/checks.nix` |
