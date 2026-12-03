@@ -7,15 +7,9 @@
 {
   my = {
     core.enable = lib.mkDefault true;
-    dbus.enable = lib.mkDefault true;
     nix.enable = lib.mkDefault true;
     networkmanager.enable = lib.mkDefault true;
-    sudo-rs.enable = lib.mkDefault true;
     systemd-boot.enable = lib.mkDefault true;
-    tailscale = {
-      enable = lib.mkDefault true;
-      extraSetFlags = lib.mkDefault [ "--accept-dns" ];
-    };
   };
 
   boot = {
@@ -35,7 +29,11 @@
     vim
   ];
 
-  security.polkit.enable = lib.mkDefault true;
+  security = {
+    polkit.enable = lib.mkDefault true;
+    sudo.enable = lib.mkDefault false;
+    sudo-rs.enable = lib.mkDefault true;
+  };
 
   # systemd keeps core dumps up to 10% of the disk.
   systemd.coredump.settings.Coredump.MaxUse = lib.mkDefault "1G";
@@ -61,12 +59,18 @@
     ] (_: lib.mkDefault "en_US.UTF-8");
   };
 
-  services.openssh = {
-    enable = lib.mkDefault true;
-    settings = {
-      KbdInteractiveAuthentication = lib.mkDefault false;
-      PasswordAuthentication = lib.mkDefault false;
-      PermitRootLogin = lib.mkDefault "no";
+  services = {
+    openssh = {
+      enable = lib.mkDefault true;
+      settings = {
+        KbdInteractiveAuthentication = lib.mkDefault false;
+        PasswordAuthentication = lib.mkDefault false;
+        PermitRootLogin = lib.mkDefault "no";
+      };
+    };
+    tailscale = {
+      enable = lib.mkDefault true;
+      extraSetFlags = lib.mkDefault [ "--accept-dns" ];
     };
   };
 

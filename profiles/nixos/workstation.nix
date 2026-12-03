@@ -8,8 +8,6 @@
   ];
 
   my = {
-    bluetooth.enable = lib.mkDefault true;
-    fontconfig.enable = lib.mkDefault true;
     pipewire.enable = lib.mkDefault true;
     zram.enable = lib.mkDefault true;
     onepassword = {
@@ -17,6 +15,10 @@
       enableGUI = lib.mkDefault true;
     };
   };
+
+  hardware.bluetooth.enable = lib.mkDefault true;
+  services.blueman.enable = lib.mkDefault true;
+  fonts.fontconfig.subpixel.rgba = lib.mkDefault "rgb";
 
   programs = {
     dconf.enable = lib.mkDefault true;
