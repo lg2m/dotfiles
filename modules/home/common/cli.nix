@@ -45,10 +45,13 @@ in
             enableZshIntegration = true;
           };
 
-          # `, <cmd>` runs anything in nixpkgs; command-not-found suggests packages.
+          # `, <cmd>` runs anything in nixpkgs; command-not-found suggests
+          # packages. Both read the prebuilt weekly database from the
+          # nix-index-database input, so nothing is indexed on this machine.
           nix-index = {
             enable = true;
             enableZshIntegration = true;
+            package = pkgs.nix-index-with-db;
           };
 
           # Keep zsh inside `nix develop` and `nix shell` instead of dropping
@@ -127,48 +130,13 @@ in
         };
 
         home.packages = with pkgs; [
-          comma
+          comma-with-db
           duf # df with a table
           gping # ping graph
           jless # JSON viewer
           tlrc # tldr pages
         ];
       }
-
-      # nix-index needs a local file database; rebuild it weekly (~10 min).
-      (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-        systemd.user = {
-          services.nix-index = {
-            Unit.Description = "Rebuild the nix-index database";
-            Service = {
-              Type = "oneshot";
-              Nice = 19;
-              IOSchedulingClass = "idle";
-              # Indexing all of nixpkgs peaks around 14 GiB; throttle it
-              # (reclaim pressure) instead of letting it crowd out the desktop.
-              MemoryHigh = "8G";
-              # nix-index 0.1.11 defaults --extra-scopes to coqPackages, which
-              # nixpkgs renamed to rocqPackages; the missing attr aborts the run.
-              ExecStart = lib.concatStringsSep " " [
-                (lib.getExe' config.programs.nix-index.package "nix-index")
-                "--extra-scopes haskellPackages"
-                "--extra-scopes rPackages"
-                "--extra-scopes rocqPackages"
-                "--extra-scopes texlive.pkgs"
-              ];
-            };
-          };
-          timers.nix-index = {
-            Unit.Description = "Weekly nix-index database rebuild";
-            Timer = {
-              OnCalendar = "weekly";
-              Persistent = true;
-              RandomizedDelaySec = "1h";
-            };
-            Install.WantedBy = [ "timers.target" ];
-          };
-        };
-      })
 
       (lib.mkIf cfg.dev {
         # `wt`: one worktree per branch or agent, with switch, list and merge.

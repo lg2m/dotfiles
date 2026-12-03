@@ -22,6 +22,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Prebuilt nix-index database for `nix-locate`, `,` and command-not-found
+    # (re-exported in overlays/default.nix).
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # JSON schemas for yazi's TOML (flake/checks.nix). Pin to the commit that
     # matches the packaged yazi; `nix flake update yazi-schemas` when it bumps.
     yazi-schemas = {

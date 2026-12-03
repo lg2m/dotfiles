@@ -4,9 +4,12 @@
 #   If <name> already exists in nixpkgs, the package can override it: its
 #   own name is passed as an argument bound to the *nixpkgs* version (prev),
 #   so `{ codex, ... }: codex.overrideAttrs ...` does not recurse.
+# - Packages from flake inputs are re-exported here so modules can refer to
+#   them as pkgs.<name> without touching `inputs`.
 #
 # Attribute *names* must only depend on `prev` (never `final`), otherwise
 # evaluation recurses.
+{ inputs }:
 final: prev:
 let
   inherit (prev) lib;
@@ -21,3 +24,9 @@ let
   ) (lib.filterAttrs (_: type: type == "directory") (builtins.readDir byName));
 in
 local
+// {
+  inherit (inputs.nix-index-database.overlays.nix-index final prev)
+    nix-index-with-db
+    comma-with-db
+    ;
+}
