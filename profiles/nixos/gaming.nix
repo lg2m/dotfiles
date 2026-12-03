@@ -1,4 +1,4 @@
-# Gaming: Steam and Lutris. gamemode / gamescope are opt-in per host.
+# Gaming: Steam and Lutris.
 { lib, ... }:
 {
   my = {
