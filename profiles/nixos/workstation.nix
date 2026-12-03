@@ -21,5 +21,8 @@
   programs = {
     dconf.enable = lib.mkDefault true;
     firefox.enable = lib.mkDefault true;
+    # Run unpackaged binaries (uv, ruff, language servers that editors and
+    # agents download) instead of failing on the stub loader.
+    nix-ld.enable = lib.mkDefault true;
   };
 }
