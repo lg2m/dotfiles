@@ -26,9 +26,10 @@ when someone remembered to run them.
   and VM tests. Locally, that's `just check`.
 - **CI** (GitHub Actions, `.github/workflows/check.yml`) runs `just ci` on
   every push to `main` and on every pull request, on a GitHub-hosted runner.
-  `just ci` evaluates every host and builds the cheap checks (formatting,
-  generated-config validation, darwin template). It skips full system closures
-  and VM tests, which are too heavy for a hosted runner and need no network.
+  `just ci` evaluates every output for every system and builds the light
+  checks (formatting, generated-config validation, both host templates). It
+  skips full system closures and VM tests, which are too heavy for a hosted
+  runner and need no network.
 - **A weekly workflow** (`.github/workflows/update.yml`) runs
   `nix flake update`, then `just ci`, and opens a pull request with the new
   lock file. Nothing reaches `main` without that pull request being merged.

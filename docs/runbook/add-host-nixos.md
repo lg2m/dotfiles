@@ -26,6 +26,9 @@ cp -r templates/nixos hosts/odin
 ssh odin nixos-generate-config --show-hardware-config > hosts/odin/hardware.nix
 ```
 
+The second command replaces the placeholder `hardware.nix` from the template.
+A host that keeps the placeholder fails to evaluate and says so.
+
 Edit `hosts/odin/default.nix`:
 
 - Pick profiles: `workstation` (a person sits at it) or `base` (a server),

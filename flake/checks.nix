@@ -29,21 +29,26 @@ let
 
   allHm = hmUsers // hmStandalone;
 
-  # There is no Mac yet, so evaluate the darwin template as a stand-in host.
-  # Evaluation only (the drvPath, with its context dropped), so this runs on
-  # Linux and catches darwin breakage such as a package broken on darwin.
+  # Evaluate the host templates as stand-in hosts, so a change that breaks a
+  # new machine fails here and not on the day one is added. Evaluation only
+  # (the drvPath, with its context dropped), so the darwin one runs on Linux
+  # and catches darwin breakage such as a package broken on darwin.
   my = import ../lib { inherit inputs; };
-  darwinTemplate = my.mkDarwin "template-darwin" {
-    kind = "darwin";
-    system = "aarch64-darwin";
+  templateHost = kind: system: {
+    inherit kind system;
     user = "zmeyer";
-    dir = ../templates/darwin;
+    dir = ../templates + "/${kind}";
     hostKey = null;
     userKey = null;
     userKeyFile = "id_ed25519";
     sshFrom = [ ];
     deploy = null;
   };
+  nixosTemplate = my.mkNixos "template-nixos" (templateHost "nixos" "x86_64-linux");
+  darwinTemplate = my.mkDarwin "template-darwin" (templateHost "darwin" "aarch64-darwin");
+  # The NixOS template imports ./hardware.nix, which a new host generates with
+  # nixos-generate-config. Stand in for it with the least a system needs.
+
   # Both ways to install Nix on a Mac (docs/runbook/add-host-darwin.md).
   darwinTemplateDrvs = map (c: c.config.system.build.toplevel.drvPath) [
     darwinTemplate
@@ -52,7 +57,12 @@ let
 in
 {
   perSystem =
-    { system, pkgs, ... }:
+    {
+      system,
+      pkgs,
+      config,
+      ...
+    }:
     let
       forSystem = lib.filterAttrs (_: drv: drv.system == system);
       hmForSystem = lib.filterAttrs (_: hm: hm.home.activationPackage.system == system) allHm;
@@ -133,17 +143,32 @@ in
           ''
         )
       ) (lib.filterAttrs (_: hm: hm.programs.yazi.enable) hmForSystem);
-    in
-    {
-      checks =
-        forSystem (nixos // darwin // home)
-        // hyprlandConfigs
+
+      # Cheap enough for a hosted CI runner: no system closures, no VMs.
+      light =
+        hyprlandConfigs
         // yaziConfigs
         // lib.optionalAttrs (system == "x86_64-linux") {
-          waypoint-runner-workspace = import ../tests/waypoint-runner-workspace.nix { inherit pkgs; };
           eval-darwin-template = pkgs.writeText "eval-darwin-template" (
             builtins.unsafeDiscardStringContext (lib.concatLines darwinTemplateDrvs)
           );
+          eval-nixos-template = pkgs.writeText "eval-nixos-template" (
+            builtins.unsafeDiscardStringContext nixosTemplate.config.system.build.toplevel.drvPath
+          );
         };
+
+      # Full closures and VM tests: `just check` only.
+      heavy =
+        forSystem (nixos // darwin // home)
+        // lib.optionalAttrs (system == "x86_64-linux") {
+          waypoint-runner-workspace = import ../tests/waypoint-runner-workspace.nix { inherit pkgs; };
+        };
+    in
+    {
+      checks = light // heavy;
+
+      # What `just ci` builds: every light check plus formatting. A new check
+      # joins CI by being added to `light`.
+      packages.ci = pkgs.linkFarm "ci" (light // { inherit (config.checks) treefmt; });
     };
 }

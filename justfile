@@ -10,9 +10,6 @@ host := `hostname -s`
 os := os()
 nom := if `command -v nom >/dev/null 2>&1 && echo y || echo n` == "y" { "|& nom" } else { "" }
 
-# `just ci` builds every check except full closures and VM tests.
-ci_checks := 'cs: toString (map (n: ".#checks.x86_64-linux." + n) (builtins.filter (n: builtins.match "(nixos|darwin|home)-.*|waypoint-runner-workspace" n == null) (builtins.attrNames cs)))'
-
 # List recipes
 default:
     @just --list --unsorted
@@ -123,12 +120,13 @@ repl:
 check *args:
     nix flake check {{ args }}
 
-# What CI runs: evaluate every host, then build the cheap checks (formatting,
-# generated-config validation). Skips full system closures and VM tests.
+# What CI runs: evaluate every output for every system, then build the light
+# checks (formatting, generated-config validation, host templates). Skips full
+# system closures and VM tests; flake/checks.nix decides which is which.
 [group('quality')]
 ci:
-    nix flake check --no-build
-    nix build --no-link -L $(nix eval --raw .#checks.x86_64-linux --apply '{{ ci_checks }}')
+    nix flake check --no-build --all-systems
+    nix build --no-link -L .#ci
 
 # Format everything
 [group('quality')]

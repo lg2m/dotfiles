@@ -8,7 +8,7 @@ description: What just check, just ci and the GitHub workflow verify.
 | Command | Runs | Use it |
 |---------|------|--------|
 | `nix fmt` / `just fmt` | treefmt: nixfmt, deadnix, statix, shfmt, shellcheck | before every commit |
-| `just ci` | evaluates every host, then builds the cheap checks | quick local check; identical to CI |
+| `just ci` | evaluates every output for every system (darwin included), then builds the light checks (`.#ci`) | quick local check; identical to CI |
 | `just check` | `nix flake check`: builds everything for this system, including full closures and VM tests | before `just switch` or `just deploy` |
 | `just drvs` | prints every host's derivation path | before and after a refactor ([ADR 0009](../adr/0009-zero-diff-refactors.md)) |
 | `just diff <host>` | dix package diff vs. the running system (or git `HEAD` for another host) | reviewing a behavioural change |
@@ -27,6 +27,7 @@ today, so on a Mac only `treefmt` runs.
 | `hyprland-<host>-<user>` | Hyprland accepts the generated `hyprland.lua` | yes |
 | `yazi-<host>-<user>` | the yazi TOML and flavor match the upstream schemas | yes |
 | `eval-darwin-template` | `templates/darwin` evaluates as an aarch64-darwin host, with and without `my.core.determinateNix` | yes |
+| `eval-nixos-template` | `templates/nixos` evaluates as an x86_64-linux host | yes |
 | `waypoint-runner-workspace` | VM test: the Waypoint runner workspace survives restarts and cleanup | – |
 
 "Evaluated only" means CI computes the derivation, which catches every option,
@@ -46,5 +47,9 @@ To reproduce a CI failure locally, run `just ci`.
 - **A generated app config** with a validator: add a per-user check next to
   `hyprlandConfigs` / `yaziConfigs`, filtered on the app's `enable`.
 - **A VM test:** add `tests/<name>.nix` (a `pkgs.testers.runNixOSTest`) and
-  register it under `x86_64-linux`. Add its name to the `ci_checks` exclusion in
-  `justfile` if it's too heavy for CI.
+  register it in `heavy`.
+
+`flake/checks.nix` sorts checks into two sets. `light` runs in CI: `just ci`
+builds `.#ci`, which is every light check plus `treefmt`. `heavy` (system
+closures and VM tests) runs only in `just check`. To put a check in CI, add it
+to `light`.

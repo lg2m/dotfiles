@@ -155,6 +155,7 @@ in
 {
   inherit
     mkDarwin
+    mkNixos
     overlay
     pkgsFor
     ;

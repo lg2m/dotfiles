@@ -25,7 +25,7 @@ Verify:
 
 ```sh
 nix fmt                 # format
-just ci                 # what CI runs: evaluate every host + cheap checks
+just ci                 # what CI runs: evaluate every output + light checks
 just check              # nix flake check: full builds, VM tests, treefmt
 just drvs               # compare before/after for refactors (must be identical)
 just diff <host>        # dix diff for behavioral changes
