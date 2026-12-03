@@ -31,10 +31,9 @@
     bash-language-server
     dockerfile-language-server
     helm-ls
+    just-lsp
     marksman
-    nil
     nixd
-    taplo
     terraform-ls
     tombi
     vscode-langservers-extracted

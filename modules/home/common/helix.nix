@@ -1,4 +1,9 @@
-{ lib, config, ... }:
+{
+  lib,
+  config,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.helix;
   # rose-pine-moon -> rose_pine_moon (helix ships every variant)
@@ -12,10 +17,25 @@ in
       helix = {
         enable = true;
         defaultEditor = true;
+        # One server per language: helix starts every server its defaults list
+        # (nil and nixd, taplo and tombi) when more than one is installed.
         languages.language = [
           {
             name = "git-commit";
             soft-wrap.enable = true;
+          }
+          {
+            name = "nix";
+            language-servers = [ "nixd" ];
+            formatter = {
+              command = lib.getExe pkgs.nixfmt;
+              args = [ "-" ];
+            };
+            auto-format = true;
+          }
+          {
+            name = "toml";
+            language-servers = [ "tombi" ];
           }
         ];
         settings = {
