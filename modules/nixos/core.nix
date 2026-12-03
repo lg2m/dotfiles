@@ -34,7 +34,8 @@ in
       clean = {
         enable = true;
         dates = "weekly";
-        extraArgs = "--keep-since 7d --keep 5";
+        # --keep-one: never drop a project's last .direnv dev shell.
+        extraArgs = "--keep-since 7d --keep 5 --keep-one";
       };
     };
 

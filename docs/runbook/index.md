@@ -101,7 +101,7 @@ For anything worse, see [Recovery](recovery.md).
 
 ## Cleaning up
 
-`nh clean` runs weekly on NixOS, keeping 5 generations and anything from the last 7 days. To clean up manually:
+`nh clean` runs weekly on NixOS, keeping 5 generations and anything from the last 7 days. It always keeps each project's newest `.direnv` dev shell (`--keep-one`), so an idle project doesn't rebuild its shell on the next `cd`. To clean up manually:
 
 ```sh
 just gc                     # keep 5, 7d

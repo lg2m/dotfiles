@@ -144,7 +144,7 @@ update *inputs:
 # Remove old generations and garbage-collect
 [group('maintenance')]
 gc keep="5" since="7d":
-    nh clean all --keep {{ keep }} --keep-since {{ since }}
+    nh clean all --keep {{ keep }} --keep-since {{ since }} --keep-one
 
 ####################
 # Secrets
