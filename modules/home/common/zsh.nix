@@ -32,7 +32,19 @@ in
           "brackets"
         ];
       };
-      historySubstringSearch.enable = true;
+      # NixOS /etc/zinputrc puts the terminal in application mode, where Up is
+      # ^[OA; Home Manager binds only ^[[A by default.
+      historySubstringSearch = {
+        enable = true;
+        searchUpKey = [
+          "^[[A"
+          "^[OA"
+        ];
+        searchDownKey = [
+          "^[[B"
+          "^[OB"
+        ];
+      };
 
       history = {
         size = 100000;
@@ -79,7 +91,7 @@ in
         l = "eza -lah";
         la = "eza -la --group-directories-first";
         ll = "eza -l --group-directories-first";
-        lt = "eza -T --git-ignore --icons";
+        lt = "eza -T --git-ignore";
 
         # Replacements
         cat = "bat";
@@ -99,6 +111,9 @@ in
         gwt = "git worktree";
         wt = "git worktree";
         k = "kubectl";
+
+        # zoxide runs as `cd` (my.zoxide); keep the old name working.
+        z = "cd";
 
         # Navigation (autocd handles bare `..`)
         "..." = "../..";

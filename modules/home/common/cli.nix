@@ -126,8 +126,6 @@ in
           gum # pretty shell-script prompts
           tlrc # tldr pages
         ];
-
-        home.shellAliases.df = "duf";
       }
 
       # nix-index needs a local file database; rebuild it weekly (~10 min).
