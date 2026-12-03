@@ -93,12 +93,9 @@ in
         ll = "eza -l --group-directories-first";
         lt = "eza -T --git-ignore";
 
-        # Replacements
+        # Replacements. Only names whose flags stay compatible: aliasing find,
+        # grep, du or ps breaks pasted commands and agent shell snapshots.
         cat = "bat";
-        du = "dua i";
-        find = "fd";
-        grep = "rg";
-        ps = "procs";
         top = "btop";
 
         # git / k8s (the oh-my-zsh aliases in use)
