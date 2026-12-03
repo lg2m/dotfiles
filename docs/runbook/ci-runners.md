@@ -5,10 +5,10 @@ description: Operate the GitHub Actions runners on mimir. Waypoint-Interactive g
 
 For the design and its trust boundary, see [ADR 0013](../adr/0013-ci-runners.md).
 
-| Owner | Scope | Config | Token (sops key, fallback) |
-|-------|-------|--------|----------------------------|
-| Waypoint-Interactive | every repository in the organization | `hosts/mimir/waypoint-runner.nix` | `github-runner/waypoint`, falling back to `/etc/idle-ci/github-token` |
-| lg2m | each repository in `lg2mRepos` (none yet) | `hosts/mimir/github-runners.nix` | `github-runner/lg2m`; no fallback |
+| Owner | Scope | Config | Token (sops key) |
+|-------|-------|--------|------------------|
+| Waypoint-Interactive | every repository in the organization | `hosts/mimir/waypoint-runner.nix` | `github-runner/waypoint` |
+| lg2m | each repository in `lg2mRepos` (none yet) | `hosts/mimir/github-runners.nix` | `github-runner/lg2m` |
 
 All runners share the `github-runners` slice (8 CPUs, 20 GiB in total, defined in
 `hosts/mimir/github-runners.nix`). Registration state lives in
@@ -78,8 +78,7 @@ The runners accept a fine-grained personal access token or a registration token:
   after one hour.
 
 To replace a token, run `just secrets-edit secrets/hosts/mimir.yaml` and then
-`just deploy mimir`. The runners restart by themselves. Before mimir is enrolled,
-replace `/etc/idle-ci/github-token` and restart both Waypoint units instead.
+`just deploy mimir`. The runners restart by themselves.
 
 ## Deploy changes
 

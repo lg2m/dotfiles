@@ -40,13 +40,13 @@ converted with `ssh-to-age` (`just host-age <host>`).
 
 Adding the file is the single switch that moves a host to sops.
 
-| Option or consumer | Effect | YAML key | Fallback before enrolment |
-|--------------------|--------|----------|---------------------------|
-| `my.secrets.sshKeys = [ "github" ]` | `~/.ssh/github_ed25519` (mode 0600, owned by the user) | `ssh.github` | keys stay as regular files |
-| `my.secrets.userPassword = true` (NixOS) | `hashedPasswordFile` for the primary user | `users.zmeyer.password` | `passwd` |
-| `my.networkmanager.merakiVpn.fromSops = true` | NetworkManager VPN env file | `meraki-vpn.env` | `/etc/nm-secrets/meraki-vpn.env` |
-| mimir Waypoint runners (automatic) | runner `tokenFile` | `github-runner.waypoint` | `/etc/idle-ci/github-token` |
-| mimir lg2m runners (automatic) | runner `tokenFile` | `github-runner.lg2m` | none; sops is required |
+| Option or consumer | Effect | YAML key |
+|--------------------|--------|----------|
+| `my.secrets.sshKeys = [ "github" ]` | `~/.ssh/github_ed25519` (mode 0600, owned by the user) | `ssh.github` |
+| `my.secrets.userPassword = true` (NixOS) | `hashedPasswordFile` for the primary user | `users.zmeyer.password` |
+| `my.networkmanager.merakiVpn.enable = true` | NetworkManager VPN env file | `meraki-vpn.env` |
+| mimir Waypoint runners | runner `tokenFile` | `github-runner.waypoint` |
+| mimir lg2m runners | runner `tokenFile` | `github-runner.lg2m` |
 
 Nested YAML keys map to `/`-separated sops-nix names: `ssh.github` becomes
 `sops.secrets."ssh/github"`.

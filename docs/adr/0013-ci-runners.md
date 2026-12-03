@@ -47,8 +47,7 @@ one-line change.
 
 - Every runner shares the `github-runners` slice (8 CPUs, 20 GiB in total).
 - Tokens are files read at runtime ([0006](0006-secrets.md)): the sops keys
-  `github-runner/waypoint` and `github-runner/lg2m`. Until mimir is enrolled,
-  Waypoint falls back to `/etc/idle-ci/github-token`. lg2m runners require sops.
+  `github-runner/waypoint` and `github-runner/lg2m`. Every runner requires sops.
 - NixOS owns runner updates; self-update is off.
 
 ## Consequences

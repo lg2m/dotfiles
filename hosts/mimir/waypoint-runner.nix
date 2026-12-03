@@ -16,8 +16,6 @@ let
       inherit name user;
       group = user;
       url = "https://github.com/Waypoint-Interactive";
-      # Set by ./waypoint-token.nix (sops once mimir is enrolled).
-      tokenFile = lib.mkDefault "/etc/idle-ci/github-token";
       tokenType = "auto";
       ephemeral = false;
       # Any config change makes the module wipe local state and re-register;

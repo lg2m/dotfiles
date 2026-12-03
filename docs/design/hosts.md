@@ -21,7 +21,7 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
 - Mesh broker ports are open only on `docker0`, and loose reverse-path filtering
   applies only on `mesh*` bridges (`hosts/thor/networking.nix`).
 - Meraki L2TP VPN through NetworkManager (`my.networkmanager.merakiVpn`). The env
-  file is `/etc/nm-secrets/meraki-vpn.env` until thor is enrolled in sops.
+  file comes from sops (`meraki-vpn.env`).
 - Hyprland on a 32:9 monitor with the scrolling layout. App launch binds
   (Teams, Spotify, Discord) are set in `hosts/thor/home.nix`.
 

@@ -24,10 +24,7 @@
   services.journald.settings.Journal.SystemMaxUse = "1G";
 
   my = {
-    networkmanager.merakiVpn = {
-      enable = true;
-      fromSops = true;
-    };
+    networkmanager.merakiVpn.enable = true;
     secrets.sshKeys = [
       "github"
       "gitlab"

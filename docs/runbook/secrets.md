@@ -85,33 +85,6 @@ github-runner:                    # mimir
 Do these one at a time. For each: add the value, flip the option if there is
 one, run `just test`, verify, run `just switch`, and only *then* delete the old file.
 
-### mimir: runner tokens
-
-`hosts/mimir/waypoint-token.nix` switches the Waypoint runners to sops as soon
-as `secrets/hosts/mimir.yaml` exists. There's no option to flip.
-
-1. Copy the current Waypoint token into the new file before committing it:
-
-   ```sh
-   ssh mimir sudo cat /etc/idle-ci/github-token        # → github-runner.waypoint
-   ```
-
-2. `just deploy-test mimir`, then check that both runners are still registered:
-   `ssh mimir systemctl status 'github-runner-waypoint-*'`. Also check that they show
-   as Idle on GitHub.
-3. `just deploy mimir`
-4. Remove the old file: `ssh mimir sudo rm -r /etc/idle-ci`
-
-`github-runner.lg2m` is only needed once `lg2mRepos` lists a repository
-([CI runners](ci-runners.md#add-an-lg2m-repository)).
-
-### thor: Meraki VPN
-
-1. `sudo cat /etc/nm-secrets/meraki-vpn.env` → paste as a `meraki-vpn.env: |` block.
-2. In `hosts/thor/default.nix`: `my.networkmanager.merakiVpn.fromSops = true;`
-3. `just test` → `nmcli connection up meraki` works → `just switch`
-4. `sudo rm -r /etc/nm-secrets`
-
 ### SSH private keys (each host)
 
 1. For each key the host uses (`ls ~/.ssh/*_ed25519`), add it under
