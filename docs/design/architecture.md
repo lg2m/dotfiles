@@ -33,12 +33,13 @@ modules/**             option-gated building blocks under my.* (inert until enab
 | Path | Contents | Used by |
 |------|----------|---------|
 | `flake.nix` | inputs and the flake-parts module list | – |
-| `flake/` | flake-parts modules: `hosts`, `packages`, `treefmt`, `devshell`, `checks` | `flake.nix` |
+| `flake/` | flake-parts modules: `hosts`, `packages`, `templates`, `treefmt`, `devshell`, `checks` | `flake.nix` |
 | `lib/` | `mkNixos`, `mkDarwin`, `mkHome`, `importTree` | `flake/hosts.nix`, `flake/checks.nix` |
 | `inventory.nix` | host facts (pure data) | `lib/`, modules (`inventory`, `host` args), `justfile` |
 | `hosts/<name>/default.nix` | system config for a NixOS or darwin host | `lib/` |
 | `hosts/<name>/home.nix` | Home Manager config for that host | `lib/` |
-| `templates/{nixos,darwin}/` | skeletons to copy when adding a host; evaluated by checks | you, `flake/checks.nix` |
+| `templates/{nixos,darwin}/` | skeletons to copy when adding a host; the darwin one is evaluated by checks | you, `flake/checks.nix` |
+| `templates/project/<name>/` | per-project dev environments for `nix flake init -t` | `flake/templates.nix` |
 | `users/<name>/` | identity (`default.nix`) and per-platform account modules | hosts |
 | `profiles/nixos/` | `base`, `workstation`, `quiet-boot`, `docker`, `always-on`, `gaming` | hosts |
 | `profiles/darwin/` | `base` | hosts |

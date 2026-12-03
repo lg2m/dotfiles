@@ -47,7 +47,17 @@ in
       # Flakes only: pin `nixpkgs` in the registry and NIX_PATH to this
       # flake's input so `nix shell nixpkgs#x` and `<nixpkgs>` match the system.
       channel.enable = false;
-      registry.nixpkgs.flake = inputs.nixpkgs;
+      registry = {
+        nixpkgs.flake = inputs.nixpkgs;
+        # `nix flake init -t dotfiles#rust` (flake/templates.nix). A reference
+        # to the remote, not inputs.self: pinning self would change every
+        # host's derivation on any edit and break `just drvs` (ADR 0009).
+        dotfiles.to = {
+          type = "github";
+          owner = "lg2m";
+          repo = "dotfiles";
+        };
+      };
     }
     // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
       inherit nixPath;

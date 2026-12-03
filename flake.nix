@@ -43,6 +43,7 @@
         ./flake/devshell.nix
         ./flake/hosts.nix
         ./flake/packages.nix
+        ./flake/templates.nix
         ./flake/treefmt.nix
       ];
     };

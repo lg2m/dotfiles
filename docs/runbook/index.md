@@ -15,6 +15,7 @@ recipes.
 | add a Linux machine where I only own `~` | [Add a Home Manager host](add-host-home.md) |
 | add, edit or rotate secrets, or enrol a host in sops | [Secrets](secrets.md) |
 | operate the CI runners on mimir (Waypoint, lg2m) | [CI runners](ci-runners.md) |
+| start a project with its own dev environment | [Start a project](new-project.md) |
 | recover from a broken system | [Recovery](recovery.md) |
 
 ## One-time setup on a workstation

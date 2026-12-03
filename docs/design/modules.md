@@ -14,6 +14,7 @@ Is it about who the user is (name, email, groups)?      → users/<name>/
 Is it an opinion shared by a class of machines?         → profiles/
 Is it a reusable capability with knobs?                 → modules/
 Is it a package we build, pin or patch?                 → pkgs/by-name/<name>/package.nix
+Is it a language toolchain (node, rust, zig)?           → the project's own flake (templates/project/)
 ```
 
 For `modules/`, choose the **most general** directory where it works

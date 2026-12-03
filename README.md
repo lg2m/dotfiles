@@ -25,7 +25,7 @@ profiles/         bundles: nixos/, darwin/, home/, desktop/
 modules/          building blocks under my.*: common/ nixos/ darwin/ home/{common,linux,darwin}/
 pkgs/by-name/     our packages (exposed as pkgs.<name>)
 secrets/          sops-encrypted, one file per host
-templates/        skeletons for new hosts
+templates/        skeletons for new hosts; project/ holds dev-environment templates
 lib/ flake/       builders and flake outputs
 docs/             design/ runbook/ adr/
 ```
