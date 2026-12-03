@@ -60,6 +60,14 @@
   };
 
   services = {
+    # Firmware updates: `fwupdmgr refresh && fwupdmgr update`.
+    fwupd.enable = lib.mkDefault true;
+    # Disk health. A failing SMART attribute raises a desktop notification
+    # (mako) on workstations and a wall message everywhere.
+    smartd = {
+      enable = lib.mkDefault true;
+      notifications.systembus-notify.enable = lib.mkDefault true;
+    };
     openssh = {
       enable = lib.mkDefault true;
       settings = {
