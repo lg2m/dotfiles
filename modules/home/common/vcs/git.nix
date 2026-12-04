@@ -34,6 +34,8 @@ in
           "**/.claude/settings.local.json"
           ".opencode/opencode.json"
           ".opencode/opencode.jsonc"
+          # Agent worktrees and scratch (modules/home/common/ai/agent-context.md).
+          "/.lane/"
         ];
         settings = {
           "difftool \"difftastic\"".cmd =

@@ -17,5 +17,6 @@ in
 
   config = lib.mkIf cfg.claude-code.enable {
     home.packages = [ cfg.claude-code.package ];
+    home.file.".claude/CLAUDE.md".source = ./agent-context.md;
   };
 }

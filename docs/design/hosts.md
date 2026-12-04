@@ -24,6 +24,11 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
   file comes from sops (`meraki-vpn.env`).
 - Hyprland on a 32:9 monitor with the scrolling layout. App launch binds
   (Teams, Spotify, Discord) are set in `hosts/thor/home.nix`.
+- Every agent CLI gets a global rule to keep its worktrees and scratch under
+  the project's `.lane/trees/` (never `/tmp`) and to clean up after itself
+  (`modules/home/common/ai/agent-context.md`). `.lane/` is ignored globally by
+  git. As a backstop, systemd-tmpfiles ages `/tmp` out after 3 days instead
+  of 10.
 
 ## mimir
 

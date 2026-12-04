@@ -25,7 +25,10 @@ in
   };
 
   config = lib.mkMerge [
-    (lib.mkIf cfg.codex.enable { home.packages = [ cfg.codex.package ]; })
+    (lib.mkIf cfg.codex.enable {
+      home.packages = [ cfg.codex.package ];
+      home.file.".codex/AGENTS.md".source = ./agent-context.md;
+    })
     (lib.mkIf cfg.desktop.enable { home.packages = [ cfg.desktop.package ]; })
     (lib.mkIf cfg.dots.enable {
       assertions = [

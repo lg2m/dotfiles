@@ -22,6 +22,15 @@
   # The root disk is small and shared with Steam and build scratch; journald
   # otherwise keeps up to 4G.
   services.journald.settings.Journal.SystemMaxUse = "1G";
+  # Agents leave tens of GB of scratch in /tmp; the systemd default keeps it
+  # 10 days. Files read or written in the last 3 days are kept. 10-tmp sorts
+  # before systemd's tmp.conf, so this line wins for /tmp.
+  systemd.tmpfiles.settings."10-tmp"."/tmp".q = {
+    mode = "1777";
+    user = "root";
+    group = "root";
+    age = "3d";
+  };
 
   my = {
     networkmanager.merakiVpn.enable = true;

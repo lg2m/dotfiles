@@ -58,6 +58,7 @@ in
         security-review = ./agent/security-review.md;
       };
       commands = ./command;
+      context = ../agent-context.md;
       # OpenCode 2 terminal settings (cli.json); replaces the v1 tui.json.
       cli = {
         theme.name = "rose-pine";
@@ -76,6 +77,8 @@ in
         update = "disable";
         share = "disabled";
         formatter = true;
+        # Matches agent-context.md: agent work stays inside the project.
+        worktree.directory = ".lane/trees";
         permissions = [
           {
             action = "shell";

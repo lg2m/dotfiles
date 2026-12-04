@@ -15,5 +15,6 @@ in
 
   config = lib.mkIf cfg.enable {
     home.packages = [ cfg.package ];
+    home.file.".pi/agent/AGENTS.md".source = ./agent-context.md;
   };
 }
