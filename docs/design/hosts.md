@@ -48,6 +48,15 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
   config (`my.ghostty.installPackage = false`).
 - It uses `~/.ssh/syn0201_ed25519` to reach thor and mimir.
 
+## Rex
+
+Every host runs a personal Rex server as the `rex` systemd user service
+(`my.rex.server`, from `profiles/home/dev`). On thor and mimir, lingering keeps
+it running across logouts, and the Rex Rune client is installed
+(`profiles/home/gui`). syn0201 has the server and CLI only, without lingering,
+so its sessions end at logout. Attach from Rex Rune with
+`ssh://zmeyer@<host>`. See [ADR 0015](../adr/0015-rex.md).
+
 ## SSH mesh
 
 Derived from `sshFrom` in the inventory:

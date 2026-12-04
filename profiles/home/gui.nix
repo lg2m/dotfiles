@@ -7,6 +7,7 @@
     fonts.enable = lib.mkDefault true;
     ghostty.enable = lib.mkDefault true;
     rice.enable = lib.mkDefault true;
+    rex.client.enable = lib.mkDefault pkgs.stdenv.hostPlatform.isLinux;
   };
 
   home.packages = with pkgs; [

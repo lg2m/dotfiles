@@ -30,3 +30,6 @@ local
     comma-with-db
     ;
 }
+// lib.optionalAttrs (inputs.rex-rune.packages ? ${prev.stdenv.hostPlatform.system}) {
+  rex-rune = inputs.rex-rune.packages.${prev.stdenv.hostPlatform.system}.default;
+}

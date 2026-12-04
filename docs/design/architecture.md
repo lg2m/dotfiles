@@ -114,8 +114,8 @@ standalone Home Manager and the flake's own `perSystem` packages. Each
 exists in nixpkgs, the package receives the nixpkgs version as an argument
 under the same name, so `{ foo, ... }: foo.overrideAttrs ...` doesn't recurse.
 Packages from flake inputs (`nix-index-with-db` and `comma-with-db`, from
-`nix-index-database`) are re-exported here, so modules don't read `inputs` for
-packages. `nix build .#<name>` builds any
+`nix-index-database`; `rex-rune`, from `rex-rune`) are re-exported here, so
+modules don't read `inputs` for packages. `nix build .#<name>` builds any
 local package.
 
 ## Module load order

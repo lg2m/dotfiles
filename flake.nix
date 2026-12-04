@@ -29,6 +29,17 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Rex server and CLI (prebuilt, stable channel) plus its Home Manager
+    # module. The lock pins the exact release; `nix flake update rex` moves it.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # Rex Rune, the unofficial Linux desktop client. Keeps its own nixpkgs:
+    # it needs a newer Rust and Zig, and the rex-rune Cachix cache only hits
+    # on its own pin (re-exported in overlays/default.nix).
+    rex-rune.url = "github:shuv1337/rex-rune";
+
     # JSON schemas for yazi's TOML (flake/checks.nix). Pin to the commit that
     # matches the packaged yazi; `nix flake update yazi-schemas` when it bumps.
     yazi-schemas = {

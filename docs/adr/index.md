@@ -23,6 +23,7 @@ effect today.
 | [0012](0012-tailnet-firewall.md) | The tailnet is trusted at the firewall; Tailscale ACLs gate it |
 | [0013](0013-ci-runners.md) | CI runners on mimir: org-wide for Waypoint, per-repository for lg2m |
 | [0014](0014-project-toolchains.md) | Language toolchains live in project flakes, started from templates |
+| [0015](0015-rex.md) | Rex runs alongside herdr; Rex Rune keeps its own nixpkgs |
 
 ## Writing one
 

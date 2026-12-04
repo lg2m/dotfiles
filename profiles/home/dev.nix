@@ -10,6 +10,11 @@
       opencode.terminal.enable = lib.mkDefault true;
       anthropic.claude-code.enable = lib.mkDefault true;
     };
+    rex = {
+      enable = lib.mkDefault true;
+      server.enable = lib.mkDefault pkgs.stdenv.hostPlatform.isLinux;
+      agentSkill.enable = lib.mkDefault true;
+    };
   };
 
   home.packages = with pkgs; [
