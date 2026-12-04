@@ -52,13 +52,18 @@ in
           IdentityFile = [ "${home}/.ssh/gitlab_ed25519" ];
         };
       }
-      // lib.mapAttrs (name: h: {
-        HostName = name; # resolved by tailscale MagicDNS
-        User = h.user;
-        ForwardAgent = false;
-        IdentitiesOnly = true;
-        IdentityFile = [ "${home}/.ssh/${host.userKeyFile}" ];
-      }) targets;
+      # Also match the MagicDNS name (`mimir.<tailnet>.ts.net`), which tailnet
+      # discovery such as Rex Rune's "Add host" saves instead of the short name.
+      // lib.mapAttrs' (
+        name: h:
+        lib.nameValuePair "${name} ${name}.*.ts.net" {
+          HostName = "%h"; # resolved by tailscale MagicDNS
+          User = h.user;
+          ForwardAgent = false;
+          IdentitiesOnly = true;
+          IdentityFile = [ "${home}/.ssh/${host.userKeyFile}" ];
+        }
+      ) targets;
     };
   };
 }
