@@ -67,7 +67,9 @@ let
 
   mkRunner = unit: r: {
     enable = true;
-    name = "mimir-${unit}";
+    # GitHub names only need to be unique per scope; the unit name (local to
+    # mimir) carries the scope.
+    name = "mimir-${r.size}";
     inherit (r) url user;
     group = r.user;
     tokenFile = config.sops.secrets.${tokenKey r.token}.path;

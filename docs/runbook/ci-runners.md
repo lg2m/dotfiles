@@ -15,10 +15,10 @@ Everything is in `hosts/mimir/github-runners.nix`.
 
 Each scope gets two runners:
 
-| Size | Unit | Runner name | Labels | Limits | User |
+| Size | Unit (on mimir) | Name on GitHub | Labels | Limits | User |
 |------|------|-------------|--------|--------|------|
-| small | `github-runner-<scope>-small` | `mimir-<scope>-small` | `mimir`, `nixos`, `mimir-small` | 4 CPUs, 8 GiB | `ci-<token>-small` |
-| large | `github-runner-<scope>-large` | `mimir-<scope>-large` | `mimir`, `nixos`, `mimir-large` | 8 CPUs, 12 GiB | `ci-<token>-large` |
+| small | `github-runner-<scope>-small` | `mimir-small` | `mimir`, `nixos`, `mimir-small` | 4 CPUs, 8 GiB | `ci-<token>-small` |
+| large | `github-runner-<scope>-large` | `mimir-large` | `mimir`, `nixos`, `mimir-large` | 8 CPUs, 12 GiB | `ci-<token>-large` |
 
 - Each runner runs one job at a time and stays online (Idle) between jobs.
 - Every runner user is in the `docker` group.

@@ -25,10 +25,10 @@ mental model.
 `hosts/mimir/github-runners.nix`. A scope is an organization URL, or one
 repository for lg2m.
 
-| Size | Unit | Runner name | Label | Limits |
+| Size | Unit (on mimir) | Name on GitHub | Label | Limits |
 |------|------|-------------|-------|--------|
-| small | `github-runner-<scope>-small` | `mimir-<scope>-small` | `mimir-small` | 4 CPUs, 8 GiB |
-| large | `github-runner-<scope>-large` | `mimir-<scope>-large` | `mimir-large` | 8 CPUs, 12 GiB |
+| small | `github-runner-<scope>-small` | `mimir-small` | `mimir-small` | 4 CPUs, 8 GiB |
+| large | `github-runner-<scope>-large` | `mimir-large` | `mimir-large` | 8 CPUs, 12 GiB |
 
 - Workflows use the small runner by default and the large one for heavy tests.
   Separate services keep a long large job from blocking the small queue.
