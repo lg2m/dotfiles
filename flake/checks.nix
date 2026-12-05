@@ -183,7 +183,7 @@ in
       heavy =
         forSystem (nixos // darwin // home)
         // lib.optionalAttrs (system == "x86_64-linux") {
-          waypoint-runner-workspace = import ../tests/waypoint-runner-workspace.nix { inherit pkgs; };
+          github-runner-workspace = import ../tests/github-runner-workspace.nix { inherit pkgs; };
         };
     in
     {

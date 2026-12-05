@@ -8,7 +8,7 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
 | Host | Kind | Platform | Role | Desktop | Profiles | Deploy | sops |
 |------|------|----------|------|---------|----------|--------|------|
 | **thor** | nixos | x86_64-linux | Primary workstation: NVIDIA GPU, development, gaming | Hyprland (SDDM autologin) | `nixos/workstation`, `nixos/docker`, `nixos/gaming`, `desktop/hyprland`; Home Manager: `home/dev`, `home/docker` | local `just switch` | enrolled (`secrets/hosts/thor.yaml`) |
-| **mimir** | nixos | x86_64-linux | Always-on AMD box: GitHub Actions runners (Waypoint, lg2m), opencode server on the tailnet | Plasma 6 | `nixos/workstation`, `nixos/docker`, `nixos/always-on`, `desktop/plasma`; Home Manager: `home/dev`, `home/docker` | `just deploy mimir` | enrolled (`secrets/hosts/mimir.yaml`) |
+| **mimir** | nixos | x86_64-linux | Always-on AMD box: GitHub Actions runners (small and large, per organization or lg2m repository), opencode server on the tailnet | Plasma 6 | `nixos/workstation`, `nixos/docker`, `nixos/always-on`, `desktop/plasma`; Home Manager: `home/dev`, `home/docker` | `just deploy mimir` | enrolled (`secrets/hosts/mimir.yaml`) |
 | **syn0201** | home | x86_64-linux | Corporate laptop; only `~` is managed | (corporate) | `home/dev`, `home/gui` | local `just switch` | not enrolled (user age key needed) |
 
 ## thor
@@ -32,10 +32,10 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
 
 ## mimir
 
-- **GitHub runners:** two Waypoint-Interactive organization runners
-  (`hosts/mimir/waypoint-runner.nix`, token in `hosts/mimir/waypoint-token.nix`)
-  and per-repository lg2m runners from `lg2mRepos` (`hosts/mimir/github-runners.nix`,
-  none yet). All share the CPU- and memory-limited `github-runners` slice. See
+- **GitHub runners:** one small (`mimir-small`) and one large (`mimir-large`)
+  runner for each scope in `hosts/mimir/github-runners.nix`: every organization
+  (Waypoint-Interactive today) and each lg2m repository in `lg2mRepos` (none yet).
+  All share the CPU- and memory-limited `github-runners` slice. See
   [ADR 0013](../adr/0013-ci-runners.md) and the [runbook](../runbook/ci-runners.md).
 - `opencode serve` listens on `127.0.0.1:4096` and is exposed as
   `https://mimir.<tailnet>.ts.net` through `tailscale serve`.

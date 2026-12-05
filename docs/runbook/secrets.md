@@ -76,7 +76,7 @@ meraki-vpn.env: |                 # thor
   MERAKI_PASSWORD=...
   MERAKI_PSK=...
 github-runner:                    # mimir
-  waypoint: github_pat_...        # Waypoint-Interactive organization runners
+  waypoint: github_pat_...        # Waypoint-Interactive runners (one key per organization)
   lg2m: github_pat_...            # lg2m repository runners (only once lg2mRepos is non-empty)
 ```
 

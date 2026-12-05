@@ -1,54 +1,70 @@
 ---
 title: CI runners
-description: Operate the GitHub Actions runners on mimir. Waypoint-Interactive gets organization runners; lg2m gets per-repository runners.
+description: Operate the GitHub Actions runners on mimir. Every organization and lg2m repository gets the same small and large runner.
 ---
 
 For the design and its trust boundary, see [ADR 0013](../adr/0013-ci-runners.md).
+Everything is in `hosts/mimir/github-runners.nix`.
 
-| Owner | Scope | Config | Token (sops key) |
-|-------|-------|--------|------------------|
-| Waypoint-Interactive | every repository in the organization | `hosts/mimir/waypoint-runner.nix` | `github-runner/waypoint` |
-| lg2m | each repository in `lg2mRepos` (none yet) | `hosts/mimir/github-runners.nix` | `github-runner/lg2m` |
+| Scope | Registered at | Token (sops key) |
+|-------|---------------|------------------|
+| `waypoint` | <https://github.com/Waypoint-Interactive> (every repository in the organization) | `github-runner/waypoint` |
+| `lg2m-<repo>` | each repository in `lg2mRepos` (none yet) | `github-runner/lg2m` |
 
-All runners share the `github-runners` slice (8 CPUs, 20 GiB in total, defined in
-`hosts/mimir/github-runners.nix`). Registration state lives in
-`/var/lib/github-runner/<unit name>`.
+## The runners
 
-## Waypoint-Interactive runners
+Each scope gets two runners:
 
-| Runner | Unit | Label | Limits | Workspace | CI state |
-|--------|------|-------|--------|-----------|----------|
-| `mimir-waypoint` | `github-runner-waypoint-mimir` | `waypoint-trusted` | 4 CPUs, 8 GiB | `/var/lib/waypoint-runner-work` | `/var/lib/waypoint-runner-work-ci-state` |
-| `mimir-waypoint-full` | `github-runner-waypoint-mimir-full` | `waypoint-full` | 4 CPUs, 10 GiB | `/var/lib/waypoint-runner-full-work` | `/var/lib/waypoint-runner-full-work-ci-state` |
+| Size | Unit | Runner name | Labels | Limits | User |
+|------|------|-------------|--------|--------|------|
+| small | `github-runner-<scope>-small` | `mimir-<scope>-small` | `mimir`, `nixos`, `mimir-small` | 4 CPUs, 8 GiB | `ci-<token>-small` |
+| large | `github-runner-<scope>-large` | `mimir-<scope>-large` | `mimir`, `nixos`, `mimir-large` | 8 CPUs, 12 GiB | `ci-<token>-large` |
 
-Each runs one job at a time and stays online (Idle) between jobs.
+- Each runner runs one job at a time and stays online (Idle) between jobs.
+- Every runner user is in the `docker` group.
+- Paths per unit:
+  - registration state: `/var/lib/github-runner/<unit>`
+  - workspace: `/var/lib/github-runner-work/<unit>`
+  - CI state (`IDLE_CI_STATE_DIR`): `/var/lib/github-runner-ci-state/<unit>`
 
-### Organization settings
+All runners share the `github-runners` slice: 12 CPUs and 22 GiB in total, which
+is less than the per-runner limits added up.
 
-These are set on GitHub, not in this repo:
+In workflows, use the small runner by default and the large one for heavy tests:
 
-- **Settings → Actions → Runner groups → `waypoint-ci`**: both runners are in this
-  group.
-  - Repository access: **all repositories**.
-  - Workflow access: **all workflows**.
-  - Public repositories: leave this off. If you turn it on, also require approval
-    for fork pull requests on those repositories.
-- Workflows opt in by label:
-  `runs-on: [self-hosted, Linux, X64, waypoint-trusted]` for fast checks, and
-  `[self-hosted, Linux, X64, waypoint-full]` for full qualification.
+```yaml
+runs-on: [self-hosted, Linux, X64, mimir-small]
+runs-on: [self-hosted, Linux, X64, mimir-large]
+```
 
-Anyone who can push a workflow to an organization repository can run code on
-mimir as a Docker user, which is effectively root. Don't supply deployment or
-production credentials through these runners.
+Anyone who can push a workflow to a covered repository can run code on mimir as
+a Docker user, which is effectively root. Don't supply deployment or production
+credentials through these runners.
 
-## lg2m runners
+## Add an organization
 
-lg2m is a personal account, so GitHub only offers per-repository runners. Each
-repository in `lg2mRepos` gets a runner `mimir-lg2m-<repo>` (unit
-`github-runner-lg2m-<repo>`, labels `mimir`, `nixos`, `lg2m`, 4 CPUs, 4 GiB).
-These runners have no Docker access.
+1. Create a fine-grained token (see [Tokens](#tokens)).
+2. Add it with `just secrets-edit secrets/hosts/mimir.yaml`, under
+   `github-runner.<token>`.
+3. Add an entry to `scopes` in `hosts/mimir/github-runners.nix`:
 
-### Add an lg2m repository
+   ```nix
+   acme = {
+     url = "https://github.com/acme-org";
+     token = "acme";
+   };
+   ```
+
+   Keep `token` short: it names the users `ci-<token>-<size>`, which must fit
+   in 32 characters.
+4. `just deploy-test mimir`. Check that both runners show as Idle at
+   `https://github.com/organizations/<org>/settings/actions/runners`, then
+   run `just deploy mimir`.
+5. In the organization's **Settings → Actions → Runner groups**, choose which
+   repositories and workflows may use the runners. Leave public repositories off
+   unless each one requires approval for fork pull requests.
+
+## Add an lg2m repository
 
 1. On GitHub, in the repository, go to **Settings → Actions → General → Fork pull
    request workflows** and choose *Require approval for all external
@@ -56,24 +72,23 @@ These runners have no Docker access.
    request runs on mimir.
 2. If `github-runner.lg2m` isn't in `secrets/hosts/mimir.yaml` yet, create a
    fine-grained token with resource owner **lg2m**, access to the selected
-   repositories, and the repository permission *Administration: Read and write*. Add it
-   with `just secrets-edit secrets/hosts/mimir.yaml`. When you add a repository later,
-   extend the token's repository list too.
+   repositories, and the repository permission *Administration: Read and write*.
+   Add it with `just secrets-edit secrets/hosts/mimir.yaml`. When you add a
+   repository later, extend the token's repository list too.
 3. Add the repository name to `lg2mRepos` in `hosts/mimir/github-runners.nix`.
-4. `just deploy-test mimir`, check that the runner shows as Idle under the
-   repository's **Settings → Actions → Runners**, then `just deploy mimir`.
-5. In the repository's workflow, use `runs-on: [self-hosted, lg2m]`.
-
-The build fails with a clear message if `lg2mRepos` isn't empty and mimir
-has no secrets file.
+4. `just deploy-test mimir`. Check that both runners show as Idle under the
+   repository's **Settings → Actions → Runners**, then run `just deploy mimir`.
 
 ## Tokens
 
 The runners accept a fine-grained personal access token or a registration token:
 
 - **A fine-grained token (preferred)** allows unattended re-registration until it
-  expires. For Waypoint, the resource owner is Waypoint-Interactive with the
-  organization permission *Self-hosted runners: Read and write*. For lg2m, see above.
+  expires. For an organization, create it with resource owner set to the
+  organization and the organization permission *Self-hosted runners: Read and
+  write*:
+  `https://github.com/settings/personal-access-tokens/new?name=mimir-<org>-runners&target_name=<org>&expires_in=366&organization_self_hosted_runners=write`.
+  For lg2m, see above.
 - **A registration token** comes from the *New self-hosted runner* page and expires
   after one hour.
 
@@ -88,9 +103,9 @@ ssh mimir systemctl status 'github-runner-*'
 just deploy mimir
 ```
 
-Then check that the runners show as Idle on GitHub:
-<https://github.com/organizations/Waypoint-Interactive/settings/actions/runners>,
-and each lg2m repository's **Settings → Actions → Runners**.
+Then check that the runners show as Idle on GitHub, under each organization's
+**Settings → Actions → Runners** and each lg2m repository's
+**Settings → Actions → Runners**.
 
 ## Maintenance
 
@@ -106,16 +121,19 @@ and each lg2m repository's **Settings → Actions → Runners**.
   again. If it keeps failing with *"registration has been deleted"*, stop the unit,
   remove `/var/lib/github-runner/<unit>/.runner` and `.credentials*`, and start it
   again.
-- **Removing a runner** from this config leaves its state on disk. Delete
-  `/var/lib/github-runner/<unit>` and `/var/log/github-runner/<unit>` (and their
-  targets under `/var/lib/private/github-runner/` or `/var/log/private/github-runner/`),
-  and remove the runner on GitHub if it's still listed.
-- **Waypoint workspaces** are cleaned when the service starts. They aren't fresh VMs.
-- **Waypoint CI state directories** hold ownership receipts that let a restarted
-  job clean up after a killed one. Never delete them to make a job pass. Reconcile
-  the resources the job owns using the application's CI procedure.
+- **Removing or renaming a runner** leaves its old state on disk and its old
+  registration on GitHub. Delete `/var/lib/github-runner/<unit>`,
+  `/var/log/github-runner/<unit>` (and their targets under
+  `/var/lib/private/github-runner/` or `/var/log/private/github-runner/`), its
+  workspace and CI state directories, and remove the runner on GitHub if it's
+  still listed. Deleting the CI state is only safe once nothing it owns is still
+  running.
+- **Workspaces** are cleaned when the service starts. They aren't fresh VMs.
+- **CI state directories** hold ownership receipts that let a restarted job clean
+  up after a killed one. Never delete them to make a job pass. Reconcile the
+  resources the job owns using the application's CI procedure.
 
-## Why the Waypoint layout looks like this
+## Why the layout looks like this
 
 - The workspace isn't nested inside the registration state. The upstream module
   clears that state when it re-registers, and systemd needs the workspace to exist
@@ -125,8 +143,9 @@ and each lg2m repository's **Settings → Actions → Runners**.
   the explicit `ReadWritePaths`, `ProtectSystem = strict` makes `nix develop` fail
   with a read-only file system error.
 
-The `waypoint-runner-workspace` flake check (`tests/waypoint-runner-workspace.nix`)
-covers this with a stub `Runner.Listener` and no real token. It runs three VMs:
+The `github-runner-workspace` flake check (`tests/github-runner-workspace.nix`)
+imports `hosts/mimir/github-runners.nix` and covers this with a stub
+`Runner.Listener`, a stub `sops.secrets` and no real token. It runs three VMs:
 
 - the old nested layout, which fails with `226/NAMESPACE`,
 - the layout without `ReadWritePaths`, which fails with a read-only file system,
@@ -136,5 +155,5 @@ covers this with a stub `Runner.Listener` and no real token. It runs three VMs:
 Run it on its own with:
 
 ```sh
-nix build -L .#checks.x86_64-linux.waypoint-runner-workspace
+nix build -L .#checks.x86_64-linux.github-runner-workspace
 ```
