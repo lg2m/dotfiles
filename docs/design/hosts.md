@@ -34,7 +34,7 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
 
 - **GitHub runners:** one small (`mimir-small`) and one large (`mimir-large`)
   runner for each scope in `hosts/mimir/github-runners.nix`: every organization
-  (Waypoint-Interactive today) and each lg2m repository in `lg2mRepos` (none yet).
+  (Waypoint-Interactive and major-engineering) and each lg2m repository in `lg2mRepos` (none yet).
   All share the CPU- and memory-limited `github-runners` slice. See
   [ADR 0013](../adr/0013-ci-runners.md) and the [runbook](../runbook/ci-runners.md).
 - `opencode serve` listens on `127.0.0.1:4096` and is exposed as

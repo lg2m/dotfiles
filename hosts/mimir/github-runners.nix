@@ -24,6 +24,10 @@ let
       url = "https://github.com/Waypoint-Interactive";
       token = "waypoint";
     };
+    major-engineering = {
+      url = "https://github.com/major-engineering";
+      token = "major-engineering";
+    };
   }
   // lib.genAttrs' lg2mRepos (
     repo:

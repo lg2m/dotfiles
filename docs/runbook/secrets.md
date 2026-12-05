@@ -16,7 +16,7 @@ thor and mimir are enrolled. syn0201 has no secrets file yet.
 | Host | Recipient | Next step |
 |------|-----------|-----------|
 | thor | `&thor` in `.sops.yaml` | enrolled: `meraki-vpn.env`, `ssh.{github,gitlab,mimir}` |
-| mimir | `&mimir` in `.sops.yaml` | enrolled: `github-runner.waypoint` |
+| mimir | `&mimir` in `.sops.yaml` | enrolled: `github-runner.waypoint`, `github-runner.major-engineering` |
 | syn0201 | – | generate a user age key on syn0201, then the full enrolment |
 
 ## Edit a secret
@@ -77,6 +77,7 @@ meraki-vpn.env: |                 # thor
   MERAKI_PSK=...
 github-runner:                    # mimir
   waypoint: github_pat_...        # Waypoint-Interactive runners (one key per organization)
+  major-engineering: github_pat_... # major-engineering runners
   lg2m: github_pat_...            # lg2m repository runners (only once lg2mRepos is non-empty)
 ```
 

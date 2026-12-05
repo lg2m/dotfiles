@@ -9,6 +9,7 @@ Everything is in `hosts/mimir/github-runners.nix`.
 | Scope | Registered at | Token (sops key) |
 |-------|---------------|------------------|
 | `waypoint` | <https://github.com/Waypoint-Interactive> (every repository in the organization) | `github-runner/waypoint` |
+| `major-engineering` | <https://github.com/major-engineering> (every repository in the organization) | `github-runner/major-engineering` |
 | `lg2m-<repo>` | each repository in `lg2mRepos` (none yet) | `github-runner/lg2m` |
 
 ## The runners
