@@ -12,7 +12,7 @@ let
 in
 {
   options.my.cli = {
-    enable = lib.mkEnableOption "modern CLI tooling (atuin, carapace, television, nix-index/comma, nix-your-shell, btop, ...)";
+    enable = lib.mkEnableOption "modern CLI tooling (atuin, carapace, television, nix-index/comma, nix-your-shell, btop, hwatch, gomi, ...)";
 
     dev = lib.mkEnableOption "developer tools (worktrunk, serie, tuicr, lazydocker, dive, abtop)";
   };
@@ -72,6 +72,16 @@ in
             enableZshIntegration = false;
           };
 
+          # `watch` that keeps every run: diff view (d), scroll back through
+          # history (arrows / mouse).
+          hwatch = {
+            enable = true;
+            extraArgs = [
+              "--color"
+              "--no-help-banner"
+            ];
+          };
+
           btop = {
             enable = true;
             settings = {
@@ -129,13 +139,22 @@ in
           };
         };
 
-        home.packages = with pkgs; [
-          comma-with-db
-          duf # df with a table
-          gping # ping graph
-          jless # JSON viewer
-          tlrc # tldr pages
-        ];
+        home.packages =
+          with pkgs;
+          [
+            comma-with-db
+            duf # df with a table
+            gomi # trash can for `del`; `gomi --restore` to get files back
+            gping # ping graph
+            jless # JSON viewer
+            tlrc # tldr pages
+          ]
+          # TUI for systemd units with their journal alongside.
+          ++ lib.optionals stdenv.hostPlatform.isLinux [ isd ];
+
+        # A separate name, not `rm`: agents and pasted commands rely on rm's
+        # flags and its permanence.
+        programs.zsh.shellAliases.del = "gomi";
       }
 
       (lib.mkIf cfg.dev {

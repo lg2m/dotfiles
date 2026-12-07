@@ -28,6 +28,7 @@
         osd.enable = lib.mkDefault true;
         sunset.enable = lib.mkDefault true;
         picker.enable = lib.mkDefault true;
+        tui.enable = lib.mkDefault true;
       };
 
       plugins.overview.enable = lib.mkDefault true;

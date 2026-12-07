@@ -57,6 +57,12 @@ let
 
   substituted = removeAttrs scripts [ "open" ];
   theme = config.my.theme;
+  # Volume right-click: wiremix when the TUIs are on, else pavucontrol.
+  mixer =
+    if hyprCfg.services.tui.enable then
+      lib.getExe hyprCfg.services.tui.mixer
+    else
+      lib.getExe pkgs.pavucontrol;
   outerGap = theme.gap * 2;
   barHeight = 34;
   # Bar/popup geometry follows the window gaps so the bar lines up with tiles.
@@ -66,7 +72,7 @@ let
     popupX = toString (outerGap + 48);
     popupY = toString (outerGap + barHeight + theme.gap);
   };
-  substitutions = lib.mapAttrs (_: lib.getExe) substituted // layout;
+  substitutions = lib.mapAttrs (_: lib.getExe) substituted // layout // { inherit mixer; };
   yuck = pkgs.writeText "eww.yuck" (
     builtins.replaceStrings (map (n: "@${n}@") (
       lib.attrNames substitutions
@@ -105,7 +111,6 @@ in
     home.packages = [
       cfg.package
       pkgs.playerctl
-      pkgs.pavucontrol
     ];
 
     xdg.configFile = {

@@ -18,16 +18,24 @@ in
         Enable the unofficial GoXLR App replacement for Linux.
       '';
     };
+
+    pavucontrol = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Install the pavucontrol GTK mixer.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = with pkgs; [
-      pulseaudio
-      pavucontrol
-      pamixer
-      # provides `pw-jack`; run JACK clients as `pw-jack <app>`
-      config.services.pipewire.package.jack
-    ];
+    environment.systemPackages =
+      with pkgs;
+      [
+        pulseaudio
+        pamixer
+        # provides `pw-jack`; run JACK clients as `pw-jack <app>`
+        config.services.pipewire.package.jack
+      ]
+      ++ lib.optional cfg.pavucontrol pavucontrol;
 
     security.rtkit.enable = true;
 

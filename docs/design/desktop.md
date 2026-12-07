@@ -39,7 +39,7 @@ Hosts whose desktop isn't managed here, such as the corporate laptop or a Mac, i
 | Shared binds / window rules | `modules/home/linux/hyprland/core/{binds,rules}.nix` |
 | Lua rendering, bind assertions, Wayland env | `modules/home/linux/hyprland/core/render.nix` |
 | Session components (eww, mako, hypridle, hyprlock, vicinae, awww, screenshot, screencast, clipboard, thunar) | `modules/home/linux/hyprland/<component>.nix`, or `<component>/` with assets (eww) (`my.hyprland.<component>.enable`, off unless the profile enables it) |
-| Session daemons (polkit agent, OSD, night light, colour picker) | `modules/home/linux/hyprland/services.nix` (`my.hyprland.services.<x>.enable`) |
+| Session daemons (polkit agent, OSD, night light, colour picker, wiremix/bluetui TUIs) | `modules/home/linux/hyprland/services.nix` (`my.hyprland.services.<x>.enable`) |
 | Compositor plugins (Hyprspace overview) | `modules/home/linux/hyprland/plugins.nix` (`my.hyprland.plugins.<x>.enable`) |
 | GTK / Qt / icons / cursor | `modules/home/linux/appearance.nix` (`my.appearance.enable`) |
 | Colours, fonts, radius, gaps | `modules/home/common/theme.nix` (`my.theme`, [ADR 0011](../adr/0011-theme.md)) |
@@ -54,7 +54,7 @@ module or profile, not the host.
 Everything visual reads `config.my.theme` ([ADR 0011](../adr/0011-theme.md)): window borders,
 shadows, the eww bar (`_theme.scss` is generated), mako, hyprlock, vicinae,
 swayosd, satty, GTK/Kvantum, and the terminal apps (ghostty on syn0201, helix, bat,
-yazi, fzf, starship, btop, opencode). To retint everything:
+yazi, fzf, starship, btop, wiremix, opencode). To retint everything:
 
 ```nix
 my.theme.variant = "moon";   # Rosé Pine Moon instead of main
@@ -113,6 +113,7 @@ choice (chat, music) are host binds; see `hosts/thor/home.nix`.
 | `Super+W` | Next wallpaper (also rotates every 15 min via `wallpaper.timer`) |
 | `Super+Ctrl+R` | Reload config |
 | `Super+Shift+C` | Colour picker (copies hex) |
+| `Super+A` | Audio mixer (wiremix in a Rex Rune window) |
 | `Super+Shift+S` / `Super+Ctrl+S` / `Super+Alt+S` | Screenshot region / window / output |
 | `Print`, `Super+Ctrl+Shift+S` | Screenshot region → annotate in satty |
 | `Super+Shift+R` / `Super+Alt+R` | Record region / output (again to stop) |
@@ -122,6 +123,10 @@ choice (chat, music) are host binds; see `hosts/thor/home.nix`.
 | `Super+Shift+E` | Exit Hyprland |
 
 thor adds `Super+T` / `Super+S` / `Super+D` for Teams, Spotify and Discord.
+
+With `my.hyprland.services.tui` on (the profile default), Bluetooth and audio
+are terminal apps: `bluetui` and `wiremix`. The workstation profile then
+leaves out blueman and pavucontrol.
 
 ### Per-host settings
 
@@ -151,7 +156,7 @@ restarts it automatically when `eww.yuck`/`eww.scss`/`_theme.scss` change.
 
 Layout: workspaces (only occupied plus the active one; scroll to cycle) · git
 `repo:branch` of the focused window | window title | media · CPU/mem/net ·
-tray · rec/DND · volume (scroll / click to mute / right-click for the mixer) · clock
+tray · rec/DND · volume (scroll / click to mute / right-click for wiremix) · clock
 (click for the calendar) · power menu.
 
 Data comes from event-driven listeners in `eww/scripts/`: the Hyprland socket2,
@@ -179,7 +184,8 @@ just switch
 - Launcher + clipboard history (vicinae), notifications (mako), idle/lock
   (hypridle/hyprlock), wallpaper transitions (awww), screenshots + satty,
   recording (gpu-screen-recorder), OSD on media keys (swayosd), overview
-  (`Super+O`), polkit prompts (hyprpolkitagent).
+  (`Super+O`), polkit prompts (hyprpolkitagent), mixer (`Super+A` and
+  right-clicking the volume icon open wiremix).
 - Clipboard, browser/Electron apps under Wayland, 1Password prompts, Steam.
 
 ## Plasma

@@ -18,9 +18,21 @@ in
 
     home.packages = with pkgs; [
       difftastic
+      # `git absorb --and-rebase`: fold staged fixes into the commits they fix.
+      git-absorb
     ];
 
     programs = {
+      # Syntax-aware merge driver: resolves conflicts git's line merge can't,
+      # such as two agent branches adding entries to the same list.
+      # `mergiraf=0 git ...` falls back to git's own merge. jj ships a
+      # mergiraf tool already (`jj resolve --tool mergiraf`); its default
+      # merge editor stays as is.
+      mergiraf = {
+        enable = true;
+        enableGitIntegration = true;
+        enableJujutsuIntegration = false;
+      };
       delta.enable = false;
       git = {
         enable = true;
@@ -48,9 +60,9 @@ in
           branch.sort = "-committerdate";
           fetch.prune = true;
           init.defaultBranch = "main";
-          # Show the common ancestor in conflicts, and replay a resolution
+          # Show the common ancestor in conflicts (mergiraf sets diff3: it
+          # can't reconstruct the base from zdiff3), and replay a resolution
           # already made once.
-          merge.conflictStyle = "zdiff3";
           rerere.enabled = true;
           pull.rebase = true;
           # pull.rebase refuses a dirty tree otherwise.

@@ -94,7 +94,7 @@
   (eventbox
     :onscroll "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%$([ {} = up ] && echo + || echo -)"
     :onclick "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-    :onrightclick "pavucontrol >/dev/null 2>&1 &"
+    :onrightclick "@mixer@ >/dev/null 2>&1 &"
     :tooltip "Scroll: volume · Click: mute · Right-click: mixer"
     (box :class "stat volume ${audio.muted ? 'muted' : ''}" :space-evenly false
       (label :class "icon"

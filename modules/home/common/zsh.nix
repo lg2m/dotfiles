@@ -9,7 +9,7 @@ let
   copy = if pkgs.stdenv.hostPlatform.isDarwin then "pbcopy" else "wl-copy";
 in
 {
-  options.my.zsh.enable = lib.mkEnableOption "zsh with completion, autosuggestions and aliases";
+  options.my.zsh.enable = lib.mkEnableOption "zsh with fzf-tab completion, autosuggestions and aliases";
 
   # No oh-my-zsh: its theme was overridden by starship and its plugins
   # duplicated HM integrations (direnv, fzf, zoxide, starship). The options and
@@ -25,13 +25,9 @@ in
           "completion"
         ];
       };
-      syntaxHighlighting = {
-        enable = true;
-        highlighters = [
-          "main"
-          "brackets"
-        ];
-      };
+      # Faster than zsh-syntax-highlighting and understands more: git/ssh
+      # subcommand arguments, missing paths, unknown options.
+      fastSyntaxHighlighting.enable = true;
       # NixOS /etc/zinputrc puts the terminal in application mode, where Up is
       # ^[OA; Home Manager binds only ^[[A by default.
       historySubstringSearch = {
@@ -70,21 +66,55 @@ in
 
       completionInit = ''
         autoload -Uz compinit && compinit
-        zstyle ':completion:*' menu select
         zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'
         zstyle ':completion:*' list-colors "''${(s.:.)LS_COLORS}"
         zstyle ':completion:*' group-name '''
-        zstyle ':completion:*:descriptions' format '%F{magenta}-- %d --%f'
+        # fzf-tab draws the menu and uses these descriptions as group headers.
+        zstyle ':completion:*' menu no
+        zstyle ':completion:*:descriptions' format '[%d]'
+        zstyle ':completion:*:git-checkout:*' sort false
       '';
 
       defaultKeymap = "emacs";
-      initContent = ''
-        bindkey '^[[1;5C' forward-word
-        bindkey '^[[1;5D' backward-word
-        bindkey '^[[H' beginning-of-line
-        bindkey '^[[F' end-of-line
-        bindkey '^[[3~' delete-char
-      '';
+      initContent = lib.mkMerge [
+        # fzf-tab must load after compinit (570) and before anything that
+        # wraps widgets: autosuggestions (700), syntax highlighting (1200).
+        (lib.mkOrder 600 ''
+          source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
+          # Picks up programs.fzf's themed FZF_DEFAULT_OPTS (my.fzf).
+          zstyle ':fzf-tab:*' use-fzf-default-opts yes
+          zstyle ':fzf-tab:*' fzf-flags --height=50%
+          zstyle ':fzf-tab:*' switch-group '<' '>'
+          zstyle ':fzf-tab:*' prefix '''
+          # One preview for every command. carapace completes most of them: its
+          # context doesn't name the subcommand, $realpath stays empty and
+          # $word has a trailing space, so dispatch on the words and group.
+          # Process-name entries describe themselves as `name -- pid`. The
+          # preview runs under `zsh -c`, which treats `#` as a word: no
+          # comments inside it.
+          zstyle ':fzf-tab:complete:*' fzf-preview '
+            w=''${word%% }
+            f=''${realpath:-''${~w}}
+            case "$words[1] $words[2]:$group" in
+              (git\ (switch|checkout|log|rebase|merge|branch)*) git log --color=always --oneline --graph -20 $w -- ;;
+              (git\ (add|diff|restore|reset)*) git diff --color=always -- $w; git diff --cached --color=always -- $w ;;
+              (systemctl*) SYSTEMD_COLORS=1 systemctl ''${(M)words:#--user} status -- $w ;;
+              ((kill|pkill)*) ps -p ''${''${desc##* }:-$w} -o pid=,user=,etime=,args= ;;
+              (*) if [[ -d $f ]]; then eza -1 --color=always --icons=auto -- $f
+                  elif [[ -f $f ]]; then bat --color=always --style=numbers --line-range=:200 -- $f
+                  elif [[ $group == *(parameter|variable)* ]]; then print -r -- ''${(P)w}
+                  fi ;;
+            esac'
+          zstyle ':fzf-tab:complete:(kill|pkill):*' fzf-flags --height=50% --preview-window=down:3:wrap
+        '')
+        ''
+          bindkey '^[[1;5C' forward-word
+          bindkey '^[[1;5D' backward-word
+          bindkey '^[[H' beginning-of-line
+          bindkey '^[[F' end-of-line
+          bindkey '^[[3~' delete-char
+        ''
+      ];
 
       shellAliases = {
         # List dir content

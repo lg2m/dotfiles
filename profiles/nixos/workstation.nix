@@ -1,6 +1,12 @@
 # A machine a human sits in front of: audio, bluetooth, fonts, GUI helpers.
 # Pair with a desktop profile from profiles/desktop/.
-{ lib, ... }:
+{ lib, config, ... }:
+let
+  user = config.my.core.username;
+  # Hosts whose Hyprland session uses the bluetui/wiremix TUIs don't need the
+  # GTK applets (modules/home/linux/hyprland/services.nix).
+  tuis = config.home-manager.users.${user}.my.hyprland.services.tui.enable or false;
+in
 {
   imports = [
     ./base.nix
@@ -8,7 +14,10 @@
   ];
 
   my = {
-    pipewire.enable = lib.mkDefault true;
+    pipewire = {
+      enable = lib.mkDefault true;
+      pavucontrol = lib.mkDefault (!tuis);
+    };
     zram.enable = lib.mkDefault true;
     onepassword = {
       enable = lib.mkDefault true;
@@ -17,7 +26,7 @@
   };
 
   hardware.bluetooth.enable = lib.mkDefault true;
-  services.blueman.enable = lib.mkDefault true;
+  services.blueman.enable = lib.mkDefault (!tuis);
   fonts.fontconfig.subpixel.rgba = lib.mkDefault "rgb";
 
   programs = {
