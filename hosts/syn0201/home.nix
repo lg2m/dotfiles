@@ -9,7 +9,10 @@
   ];
 
   my = {
-    ghostty.installPackage = false; # corp-installed; manage config only
+    ghostty = {
+      enable = true;
+      installPackage = false; # corp-installed; manage config only
+    };
     rice.enable = false;
     # A Nix-built Vulkan app can't find the distro's GPU driver without nixGL.
     rex.client.enable = false;

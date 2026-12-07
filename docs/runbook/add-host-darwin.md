@@ -36,9 +36,9 @@ If the installer didn't enable flakes:
 cp -r templates/darwin hosts/freya
 ```
 
-Review `hosts/freya/default.nix` and `home.nix`. The template sets
-`my.ghostty.installPackage = false` because nixpkgs' ghostty is Linux-only, so
-install Ghostty.app from ghostty.org.
+Review `hosts/freya/default.nix` and `home.nix`. Rex Rune is Linux-only, so
+the Mac gets the Rex CLI but no client from this repo; install a terminal by
+hand.
 
 ```nix
 # inventory.nix

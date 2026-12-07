@@ -47,8 +47,10 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
 
 ## syn0201
 
-- Standalone Home Manager. Ghostty is installed by IT, so Home Manager only writes its
-  config (`my.ghostty.installPackage = false`).
+- Standalone Home Manager. IT installs Ghostty, so Home Manager only writes its
+  config (`my.ghostty.installPackage = false`) and sets `TERMINAL=ghostty`.
+  The Rex server and CLI run here, but not the Rex Rune client (it needs nixGL
+  on a non-NixOS host).
 - It uses `~/.ssh/syn0201_ed25519` to reach thor and mimir.
 
 ## Rex

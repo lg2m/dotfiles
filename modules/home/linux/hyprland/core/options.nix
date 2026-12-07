@@ -8,7 +8,7 @@ let
     options = {
       terminal = lib.mkOption {
         type = lib.types.str;
-        default = "ghostty";
+        default = "rex-rune";
         description = "Terminal command used by Hyprland keybindings.";
       };
 

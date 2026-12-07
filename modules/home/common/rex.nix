@@ -62,6 +62,7 @@ in
           }
         ];
         home.packages = [ cfg.client.package ];
+        home.sessionVariables.TERMINAL = lib.getExe cfg.client.package;
       })
 
       (lib.mkIf cfg.agentSkill.enable {

@@ -24,7 +24,9 @@ In `hosts/loki/home.nix`:
 
 - uncomment `programs.home-manager.enable = true;`
 - add machine-specific settings (see `hosts/syn0201/home.nix`), for example
-  `my.ghostty.installPackage = false` if IT installs the terminal.
+  `my.rex.client.enable = false` on a non-NixOS distro (Rex Rune needs nixGL
+  there), and `my.ghostty = { enable = true; installPackage = false; }` if IT
+  installs Ghostty.
 
 ```nix
 # inventory.nix
