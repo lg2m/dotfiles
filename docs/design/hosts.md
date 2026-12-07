@@ -24,6 +24,8 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
   file comes from sops (`meraki-vpn.env`).
 - Hyprland on a 32:9 monitor with the scrolling layout. App launch binds
   (Teams, Spotify, Discord) are set in `hosts/thor/home.nix`.
+- Browsers: Helium (default), Firefox and Ladybird
+  (`my.browsers`, `modules/home/linux/browsers/`).
 - Every agent CLI gets a global rule to keep its worktrees and scratch under
   the project's `.lane/trees/` (never `/tmp`) and to clean up after itself
   (`modules/home/common/ai/agent-context.md`). `.lane/` is ignored globally by
@@ -41,6 +43,7 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
   `https://mimir.<tailnet>.ts.net` through `tailscale serve`.
 - SSH and mosh are tailnet-only (`openFirewall = false`), key-only, with `AllowUsers zmeyer`.
 - It never sleeps (`profiles/nixos/always-on.nix`).
+- Helium is the only browser (`my.browsers`).
 
 ## syn0201
 

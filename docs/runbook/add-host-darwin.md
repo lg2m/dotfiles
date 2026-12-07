@@ -89,7 +89,7 @@ Add a row to [Hosts](../design/hosts.md).
 ## Notes
 
 - `system.stateVersion` for nix-darwin is an integer. Keep the template's value.
-- Linux-only Home Manager modules (`modules/home/linux/`: Hyprland, the browser
-  module) don't exist on a Mac, so setting them is an error, not a silent no-op.
+- Linux-only Home Manager modules (`modules/home/linux/`: Hyprland, the
+  browsers) don't exist on a Mac, so setting them is an error, not a silent no-op.
 - GUI apps that nixpkgs doesn't package for darwin are installed by hand. If that list
   grows, write an ADR for nix-homebrew.

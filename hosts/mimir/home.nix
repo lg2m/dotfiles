@@ -11,7 +11,10 @@ _: {
       oai.codex.enable = true;
       pi.enable = true;
     };
-    browser.enable = true;
+    browsers = {
+      default = "helium";
+      helium.enable = true;
+    };
   };
 
   home.stateVersion = "25.05";

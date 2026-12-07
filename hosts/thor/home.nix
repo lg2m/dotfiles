@@ -30,7 +30,12 @@
       };
     };
 
-    browser.enable = true;
+    browsers = {
+      default = "helium";
+      helium.enable = true;
+      firefox.enable = true;
+      ladybird.enable = true;
+    };
     game-development.enable = false;
     jetbrains = {
       enable = true;
