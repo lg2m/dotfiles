@@ -24,6 +24,7 @@ effect today.
 | [0013](0013-ci-runners.md) | CI runners on mimir: the same small and large runner for every scope |
 | [0014](0014-project-toolchains.md) | Language toolchains live in project flakes, started from templates |
 | [0015](0015-rex.md) | Rex is the terminal; Rex Rune keeps its own nixpkgs |
+| [0016](0016-shell-abbreviations.md) | Shell shortcuts are abbreviations from a small zle widget |
 
 ## Writing one
 

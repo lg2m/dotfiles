@@ -7,14 +7,70 @@
 let
   cfg = config.my.zsh;
   copy = if pkgs.stdenv.hostPlatform.isDarwin then "pbcopy" else "wl-copy";
+  abbrs = lib.concatStringsSep " " (
+    lib.mapAttrsToList (k: v: "${lib.escapeShellArg k} ${lib.escapeShellArg v}") cfg.abbreviations
+  );
 in
 {
-  options.my.zsh.enable = lib.mkEnableOption "zsh with fzf-tab completion, autosuggestions and aliases";
+  options.my.zsh = {
+    enable = lib.mkEnableOption "zsh with fzf-tab completion, autosuggestions, abbreviations and aliases";
+
+    abbreviations = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = { };
+      example = {
+        gp = "git push";
+      };
+      description = ''
+        Words that expand in place when typed as a command and followed by
+        Space or Enter, so history and the screen show the full command.
+        Ctrl+Space inserts a space without expanding. Each one is also an
+        alias, which keeps syntax highlighting and unexpanded use working.
+      '';
+    };
+  };
 
   # No oh-my-zsh: its theme was overridden by starship and its plugins
   # duplicated HM integrations (direnv, fzf, zoxide, starship). The options and
   # the handful of OMZ aliases actually used (from shell history) live here.
   config = lib.mkIf cfg.enable {
+    # From shell history: the multi-word commands typed most often.
+    my.zsh.abbreviations = lib.mapAttrs (_: lib.mkDefault) {
+      ga = "git add";
+      gaa = "git add --all";
+      gb = "git branch";
+      gc = "git commit --verbose";
+      gca = "git commit --verbose --all";
+      gcl = "git clone";
+      gd = "git diff";
+      gds = "git diff --staged";
+      gf = "git fetch";
+      gl = "git pull";
+      gp = "git push";
+      gpf = "git push --force-with-lease";
+      gst = "git status";
+      gsta = "git stash";
+      gstp = "git stash pop";
+      gsw = "git switch";
+      gswc = "git switch --create";
+      gwt = "git worktree";
+      gwa = "git worktree add";
+      gwl = "git worktree list";
+
+      cr = "cargo run";
+      cb = "cargo build";
+      ct = "cargo test";
+      cx = "cargo xtask";
+
+      nd = "nix develop";
+      nf = "nix flake";
+      nr = "nix run";
+
+      js = "just switch";
+      jd = "just deploy";
+      jt = "just test";
+    };
+
     programs.zsh = {
       enable = true;
       enableCompletion = true;
@@ -114,9 +170,38 @@ in
           bindkey '^[[F' end-of-line
           bindkey '^[[3~' delete-char
         ''
+        # Before fast-syntax-highlighting (1200), which wraps the widgets that
+        # exist when it loads.
+        (lib.mkIf (cfg.abbreviations != { }) (
+          lib.mkOrder 1000 ''
+            typeset -gA _my_abbrs=(${abbrs})
+            # Expand the word before the cursor when it sits in command
+            # position: line start, or after ; | & ( { or sudo.
+            _my_abbr_expand() {
+              setopt localoptions extendedglob
+              local sep='[[:space:];|&({]'
+              local word=''${LBUFFER##*''${~sep}}
+              local pre=''${LBUFFER%"$word"}
+              (( ''${+_my_abbrs[$word]} )) || return 0
+              local cmdpos='([[:space:]]#|*[;|&({][[:space:]]#|(*[;|&({[:space:]]|)sudo[[:space:]]##)'
+              [[ $pre == ''${~cmdpos} ]] || return 0
+              LBUFFER=$pre$_my_abbrs[$word]
+            }
+            _my_abbr_space() { _my_abbr_expand; zle self-insert }
+            _my_abbr_accept() { _my_abbr_expand; zle accept-line }
+            zle -N _my_abbr_space
+            zle -N _my_abbr_accept
+            bindkey ' ' _my_abbr_space
+            bindkey '^M' _my_abbr_accept
+            bindkey '^ ' magic-space
+            bindkey -M isearch ' ' self-insert
+          ''
+        ))
       ];
 
-      shellAliases = {
+      # Abbreviations stay aliases too: highlighting marks them valid, and
+      # they still work when expansion is skipped (Ctrl+Space, scripts).
+      shellAliases = cfg.abbreviations // {
         # List dir content
         l = "eza -lah";
         la = "eza -la --group-directories-first";
@@ -128,14 +213,8 @@ in
         cat = "bat";
         top = "btop";
 
-        # git / k8s (the oh-my-zsh aliases in use)
+        # git / k8s
         g = "git";
-        ga = "git add";
-        gaa = "git add --all";
-        gc = "git commit --verbose";
-        gca = "git commit --verbose --all";
-        gst = "git status";
-        gwt = "git worktree";
         k = "kubectl";
 
         # zoxide runs as `cd` (my.zoxide); keep the old name working.
