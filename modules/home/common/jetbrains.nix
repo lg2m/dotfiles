@@ -22,9 +22,9 @@ in
 
       package = lib.mkOption {
         type = lib.types.package;
-        default = pkgs.jetbrains.clion;
-        defaultText = lib.literalExpression "pkgs.jetbrains.clion";
-        example = lib.literalExpression "pkgs.jetbrains.clion";
+        default = pkgs.clion;
+        defaultText = lib.literalExpression "pkgs.clion";
+        example = lib.literalExpression "pkgs.clion";
         description = "Which CLion package to install.";
       };
     };
@@ -34,9 +34,9 @@ in
 
       package = lib.mkOption {
         type = lib.types.package;
-        default = pkgs.jetbrains.datagrip;
-        defaultText = lib.literalExpression "pkgs.jetbrains.datagrip";
-        example = lib.literalExpression "pkgs.jetbrains.datagrip";
+        default = pkgs.datagrip;
+        defaultText = lib.literalExpression "pkgs.datagrip";
+        example = lib.literalExpression "pkgs.datagrip";
         description = "Which DataGrip package to install.";
       };
     };
