@@ -10,17 +10,17 @@
 
 let
   pname = "grok-bot";
-  version = "1.7.0";
-  commitSha = "6a60430c0dc190e5160df6a7fc69e7d674205e1f";
+  version = "1.10.1";
+  commitSha = "0076fb5d2e11c009908f1dc4476e7be70d373fa9";
 
   sources = {
     x86_64-linux = {
       arch = "x64";
-      hash = "sha256-r4ohno06SZ8G6JxKUQl3zM8Seh7Ytbuu31EIfJhyqv4=";
+      hash = "sha256-uA/uWRobX7igtNkj4tVVGOaJEK5oKQ0t5tek5/uErrY=";
     };
     aarch64-linux = {
       arch = "arm64";
-      hash = "sha256-DGUsbs8DFBUrVFy49nR94tZsE6VDE6W+NHccjapvSs8=";
+      hash = "sha256-U4BH0DQxaPfEp/s8Wd2Ku8KykI6vEmTZehyZScNGHSo=";
     };
   };
   source =

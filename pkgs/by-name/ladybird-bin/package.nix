@@ -11,16 +11,16 @@
 
 let
   pname = "ladybird";
-  version = "2026.49.1";
+  version = "2026.50.1";
 
   sources = {
     x86_64-linux = {
       arch = "x86_64";
-      hash = "sha256-MIL30xBiKe4zHsc+rbiyHQ824ru5TqC+ddMQu5SpQ+Q=";
+      hash = "sha256-OwF3iRxHAOBqQXxVo5askiECdvF7XPw9ILm+lwkBIWg=";
     };
     aarch64-linux = {
       arch = "aarch64";
-      hash = "sha256-rikztvkrAroKMRr9U+J4d2eZUboOZ7u0TQgwmQ4Vgkk=";
+      hash = "sha256-hjaF+8HFEZseFKHxkVQSmqGnCUl7wj0b0uOclwv4i3o=";
     };
   };
   source =

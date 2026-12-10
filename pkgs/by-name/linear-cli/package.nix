@@ -6,24 +6,24 @@
 }:
 
 let
-  version = "4.0.0";
+  version = "4.1.0";
 
   sources = {
     x86_64-linux = fetchurl {
       url = "https://github.com/schpet/linear-cli/releases/download/v${version}/linear-x86_64-unknown-linux-gnu.tar.xz";
-      hash = "sha256-4Yk5Qp5X3potjPX0UKOEq6At8mT+lLfk2YFISv0hgDI=";
+      hash = "sha256-re8Gob13NflkVhrHSjpT8keNgq9zAsReR/hxgho0fZo=";
     };
     aarch64-linux = fetchurl {
       url = "https://github.com/schpet/linear-cli/releases/download/v${version}/linear-aarch64-unknown-linux-gnu.tar.xz";
-      hash = "sha256-k/VPDE9hZ1OKW0eAjLrVaifdKHL+pAwalIRQs1N2IS4=";
+      hash = "sha256-b4XzvEonetYjMLXOgqEyY9bhr5lDM5cfGWik28rCMmc=";
     };
     aarch64-darwin = fetchurl {
       url = "https://github.com/schpet/linear-cli/releases/download/v${version}/linear-aarch64-apple-darwin.tar.xz";
-      hash = "sha256-gGZYMRSl+YoUOV76jSvOAev17of9X4F9odIvSjcpuzU=";
+      hash = "sha256-2cbfcS5aYLyu9+FyNufxZpJwruZg09jsSgwk/+l/Ajk=";
     };
     x86_64-darwin = fetchurl {
       url = "https://github.com/schpet/linear-cli/releases/download/v${version}/linear-x86_64-apple-darwin.tar.xz";
-      hash = "sha256-nv1hUeQwmtF6MSvcVAZMSSC8pWTSXFTDSQjehhJFUQk=";
+      hash = "sha256-7jaTf6yTlIUNO8eWIOcdBg4iZsbCH3RV1Wa645GuKlI=";
     };
   };
 
