@@ -11,12 +11,13 @@ Run everything from the repo root with the devShell loaded (`direnv allow` or
 
 ## Current state
 
-thor and mimir are enrolled. syn0201 has no secrets file yet.
+thor, mimir and ymir are enrolled. syn0201 has no secrets file yet.
 
 | Host | Recipient | Next step |
 |------|-----------|-----------|
 | thor | `&thor` in `.sops.yaml` | enrolled: `meraki-vpn.env`, `ssh.{github,gitlab,mimir}` |
 | mimir | `&mimir` in `.sops.yaml` | enrolled: `github-runner.waypoint`, `github-runner.major-engineering` |
+| ymir | `&ymir` in `.sops.yaml` | enrolled: `ssh.github` |
 | syn0201 | – | generate a user age key on syn0201, then the full enrolment |
 
 ## Edit a secret

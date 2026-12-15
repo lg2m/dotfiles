@@ -28,7 +28,11 @@
     hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBltUUn9p+KT3fzXkL5u5CgadulMPJvqtFNjP4VhEpKp";
     userKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILd4BrvWfGcQCwmdhvUkJ7P81ftqoGQ6vJsUs6+6IFPm thor";
     userKeyFile = "mimir_ed25519";
-    sshFrom = [ "syn0201" ];
+    sshFrom = [
+      "mimir"
+      "syn0201"
+      "ymir"
+    ];
     deploy = null;
   };
 
@@ -37,13 +41,28 @@
     system = "x86_64-linux";
     user = "zmeyer";
     hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMFKduvzt62vN4EVI6o6oaEssKXbT5ybz/wmm7QdiPZM";
-    userKey = null;
-    userKeyFile = "id_ed25519";
+    userKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN75JknMRDyiZT7E8JjwRSJelHLzG+IVKF7xA8wkBXGz mimir";
+    userKeyFile = "mimir_ed25519";
     sshFrom = [
       "thor"
       "syn0201"
+      "ymir"
     ];
     deploy.target = "zmeyer@mimir";
+  };
+
+  ymir = {
+    kind = "nixos";
+    system = "x86_64-linux";
+    user = "zmeyer";
+    hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIECNfzoA1MLtjcRUeULPTX1Fxlzfju96mh9q+gD6NA06";
+    userKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICULgu4f9W8B/yATO7OBdT6nuA3GNQmqEmxTJZZcxyO5 ymir";
+    userKeyFile = "ymir_ed25519";
+    sshFrom = [
+      "thor"
+      "mimir"
+    ];
+    deploy.target = "zmeyer@ymir";
   };
 
   syn0201 = {

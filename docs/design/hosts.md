@@ -9,6 +9,7 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
 |------|------|----------|------|---------|----------|--------|------|
 | **thor** | nixos | x86_64-linux | Primary workstation: NVIDIA GPU, development, gaming | Hyprland (SDDM autologin) | `nixos/workstation`, `nixos/docker`, `nixos/gaming`, `desktop/hyprland`; Home Manager: `home/dev`, `home/docker` | local `just switch` | enrolled (`secrets/hosts/thor.yaml`) |
 | **mimir** | nixos | x86_64-linux | Always-on AMD box: GitHub Actions runners (small and large, per organization or lg2m repository), opencode server on the tailnet | Plasma 6 | `nixos/workstation`, `nixos/docker`, `nixos/always-on`, `desktop/plasma`; Home Manager: `home/dev`, `home/docker` | `just deploy mimir` | enrolled (`secrets/hosts/mimir.yaml`) |
+| **ymir** | nixos | x86_64-linux | System76 Pangolin 14 development laptop | Hyprland (SDDM) | `nixos/workstation`, `nixos/docker`, `desktop/hyprland`; Home Manager: `home/dev`, `home/docker` | `just deploy ymir` | enrolled (`secrets/hosts/ymir.yaml`) |
 | **syn0201** | home | x86_64-linux | Corporate laptop; only `~` is managed | (corporate) | `home/dev`, `home/gui` | local `just switch` | not enrolled (user age key needed) |
 
 ## thor
@@ -45,6 +46,16 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
 - It never sleeps (`profiles/nixos/always-on.nix`).
 - Helium is the only browser (`my.browsers`).
 
+## ymir
+
+- Ryzen 7 7840U with Radeon 780M graphics, LUKS-encrypted ext4 root and systemd-boot.
+- The boot menu stays open for five seconds. Text mode keeps the disk unlock prompt and early boot errors visible.
+- Press `Super+Shift+N` to manage Wi-Fi locally with NetworkManager (`nmtui`), even when Rex Rune is attached to another machine.
+- SSH uses `~/.ssh/ymir_ed25519` for outbound connections. Incoming SSH is key-only over Tailscale.
+- GitHub uses a separate `github_ed25519` key from sops. Keep game engines and toolchains in project flakes.
+- Three-finger horizontal swipes switch workspaces. Tap-to-click and natural scrolling are enabled.
+- The laptop uses balanced power on AC and power saver on battery. Closing the lid suspends unless docked or using an external display.
+
 ## syn0201
 
 - Standalone Home Manager. IT installs Ghostty, so Home Manager only writes its
@@ -56,11 +67,12 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
 ## Rex
 
 Every host runs a personal Rex server as the `rex` systemd user service
-(`my.rex.server`, from `profiles/home/dev`). On thor and mimir, lingering keeps
-it running across logouts, and the Rex Rune client is installed
-(`profiles/home/gui`). syn0201 has the server and CLI only, without lingering,
+(`my.rex.server`, from `profiles/home/dev`). On thor, mimir and ymir, lingering keeps
+it running across logouts. Only thor and ymir install the Rex Rune desktop client.
+mimir runs the server and CLI. syn0201 has the server and CLI only, without lingering,
 so its sessions end at logout. Attach from Rex Rune with
-`ssh://zmeyer@<host>`. See [ADR 0015](../adr/0015-rex.md).
+`ssh://zmeyer@<host>`. For example, run `rex-rune --endpoint ssh://zmeyer@mimir`
+from thor or ymir. Each machine uses its own SSH key. See [ADR 0015](../adr/0015-rex.md).
 
 ## SSH mesh
 
@@ -69,7 +81,9 @@ Derived from `sshFrom` in the inventory:
 ```text
 syn0201 ──▶ thor
 syn0201 ──▶ mimir
-thor    ──▶ mimir
+thor    ◀─▶ mimir
+thor    ◀─▶ ymir
+ymir    ◀─▶ mimir
 ```
 
 ## Adding a machine

@@ -16,6 +16,15 @@ nix.settings.experimental-features = [ "nix-command" "flakes" ];
 services.openssh.enable = true;
 ```
 
+For a remote first deploy, add the following setting on the new machine before
+rebuilding. This grants `zmeyer` root-equivalent access through the Nix daemon.
+The deployment copies locally built paths as `zmeyer` before sudo activates
+the system. The managed configuration keeps this setting after the first deploy.
+
+```nix
+nix.settings.trusted-users = [ "root" "zmeyer" ];
+```
+
 Run `sudo nixos-rebuild switch` and reboot. Join the tailnet with
 `sudo tailscale up` (install `pkgs.tailscale` temporarily if needed).
 
@@ -70,7 +79,9 @@ just ci
 ## 5. Deploy
 
 The target needs your key for the first deploy. Copy it once with
-`ssh-copy-id zmeyer@odin` while password authentication is still on. Then:
+`ssh-copy-id zmeyer@odin` while password authentication is still on. Before
+deploying, check that `ssh zmeyer@odin 'nix store info --json'` reports
+`"trusted": true`. Then:
 
 ```sh
 just deploy-test odin     # a reboot reverts it if SSH or networking breaks

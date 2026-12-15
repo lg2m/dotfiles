@@ -7,6 +7,7 @@ _: {
   ];
 
   my = {
+    rex.client.enable = false;
     ai = {
       oai.codex.enable = true;
       pi.enable = true;
