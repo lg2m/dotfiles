@@ -14,8 +14,22 @@
       installPackage = false; # corp-installed; manage config only
     };
     rice.enable = false;
-    # A Nix-built Vulkan app can't find the distro's GPU driver without nixGL.
-    rex.client.enable = false;
+    # Ubuntu has no /run/opengl-driver. Scope Mesa discovery to Rex Rune.
+    rex.client.package =
+      pkgs.runCommand "rex-rune-ubuntu"
+        {
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          meta.mainProgram = "rex-rune";
+        }
+        ''
+          mkdir -p $out/bin $out/share/applications
+          makeWrapper ${pkgs.rex-rune}/bin/rex-rune $out/bin/rex-rune \
+            --set VK_DRIVER_FILES ${pkgs.mesa}/share/vulkan/icd.d
+          ln -s ${pkgs.rex-rune}/share/icons $out/share/icons
+          substitute ${pkgs.rex-rune}/share/applications/dev.shuv.rex-rune.desktop \
+            $out/share/applications/dev.shuv.rex-rune.desktop \
+            --replace-fail '${pkgs.rex-rune}/bin/rex-rune' "$out/bin/rex-rune"
+        '';
   };
 
   programs.home-manager.enable = true;
@@ -24,7 +38,6 @@
     stateVersion = "25.05";
     sessionVariables = {
       SHELL = "${config.home.profileDirectory}/bin/zsh";
-      TERMINAL = "ghostty";
     };
     packages = [ pkgs.flameshot ];
   };

@@ -24,8 +24,8 @@ In `hosts/loki/home.nix`:
 
 - uncomment `programs.home-manager.enable = true;`
 - add machine-specific settings (see `hosts/syn0201/home.nix`), for example
-  `my.rex.client.enable = false` on a non-NixOS distro (Rex Rune needs nixGL
-  there), and `my.ghostty = { enable = true; installPackage = false; }` if IT
+  wrap Rex Rune with Mesa on Intel/AMD Ubuntu hosts, and set
+  `my.ghostty = { enable = true; installPackage = false; }` if IT
   installs Ghostty.
 
 ```nix

@@ -58,18 +58,16 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
 
 ## syn0201
 
-- Standalone Home Manager. IT installs Ghostty, so Home Manager only writes its
-  config (`my.ghostty.installPackage = false`) and sets `TERMINAL=ghostty`.
-  The Rex server and CLI run here, but not the Rex Rune client (it needs nixGL
-  on a non-NixOS host).
-- It uses `~/.ssh/syn0201_ed25519` to reach thor and mimir.
+- Standalone Home Manager on Ubuntu. Rex Rune uses Nix-provided Mesa Vulkan drivers.
+  IT installs Ghostty; Home Manager still configures it as a fallback.
+- It uses `~/.ssh/syn0201_ed25519` to reach thor, mimir and ymir.
 
 ## Rex
 
 Every host runs a personal Rex server as the `rex` systemd user service
 (`my.rex.server`, from `profiles/home/dev`). On thor, mimir and ymir, lingering keeps
-it running across logouts. Only thor and ymir install the Rex Rune desktop client.
-mimir runs the server and CLI. syn0201 has the server and CLI only, without lingering,
+it running across logouts. The Rex Rune desktop client runs on thor, ymir and syn0201.
+mimir runs the server and CLI. syn0201 runs without managed lingering,
 so its sessions end at logout. Attach from Rex Rune with
 `ssh://zmeyer@<host>`. For example, run `rex-rune --endpoint ssh://zmeyer@mimir`
 from thor or ymir. Each machine uses its own SSH key. See [ADR 0015](../adr/0015-rex.md).
@@ -81,6 +79,7 @@ Derived from `sshFrom` in the inventory:
 ```text
 syn0201 ──▶ thor
 syn0201 ──▶ mimir
+syn0201 ──▶ ymir
 thor    ◀─▶ mimir
 thor    ◀─▶ ymir
 ymir    ◀─▶ mimir

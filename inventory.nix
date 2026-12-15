@@ -61,6 +61,7 @@
     sshFrom = [
       "thor"
       "mimir"
+      "syn0201"
     ];
     deploy.target = "zmeyer@ymir";
   };
