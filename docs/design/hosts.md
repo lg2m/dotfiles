@@ -48,6 +48,7 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
 
 ## ymir
 
+- Helium opens HTTP and HTTPS links and HTML files by default. Firefox and Ladybird are also installed. Home Manager writes these associations to `~/.config/mimeapps.list`.
 - Ryzen 7 7840U with Radeon 780M graphics, LUKS-encrypted ext4 root and systemd-boot.
 - The boot menu stays open for five seconds. Text mode keeps the disk unlock prompt and early boot errors visible.
 - Press `Super+Shift+N` to manage Wi-Fi locally with NetworkManager (`nmtui`), even when Rex Rune is attached to another machine.

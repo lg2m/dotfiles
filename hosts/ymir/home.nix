@@ -12,8 +12,14 @@
     ../../profiles/desktop/hyprland/home.nix
   ];
 
-  my.browsers.firefox.enable = true;
-  my.browsers.default = "firefox";
+  xdg.mimeApps.enable = true;
+  my.browsers = {
+    default = "helium";
+    helium.enable = true;
+    firefox.enable = true;
+    ladybird.enable = true;
+  };
+
   my.hyprland.settings.input.touchpad = {
     natural_scroll = true;
     tap_to_click = true;
