@@ -11,6 +11,7 @@
     ../../profiles/nixos/docker.nix
     ../../profiles/desktop/hyprland/nixos.nix
     ./hardware.nix
+    ./tailnet.nix
   ];
 
   hardware.enableRedistributableFirmware = true;

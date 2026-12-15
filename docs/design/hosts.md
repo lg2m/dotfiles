@@ -53,6 +53,8 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
 - The boot menu stays open for five seconds. Text mode keeps the disk unlock prompt and early boot errors visible.
 - Press `Super+Shift+N` to manage Wi-Fi locally with NetworkManager (`nmtui`), even when Rex Rune is attached to another machine.
 - Open Mullvad VPN to sign in and connect on demand. Use `mullvad status` to check the tunnel and `mullvad disconnect` to return to normal routing.
+- `ymir-tailnet.service` routes Tailscale's IPv4 and IPv6 ranges (including MagicDNS) through `tailscale0`. The [Mullvad split-tunnel mark](https://mullvad.net/en/help/split-tunneling-with-linux-advanced) applies only on that interface. Tailscale ACLs still govern access. Other services using shared `100.64.0.0/10` addresses can conflict.
+- With Mullvad connected, check `resolvectl query thor` (Tailscale), `ssh thor hostname` and `ip route get 1.1.1.1` (Mullvad). Test again after reconnecting. The workaround depends on Mullvad's Linux firewall and route priorities.
 - SSH uses `~/.ssh/ymir_ed25519` for outbound connections. Incoming SSH is key-only over Tailscale.
 - GitHub uses a separate `github_ed25519` key from sops. Keep game engines and toolchains in project flakes.
 - Three-finger horizontal swipes switch workspaces. Tap-to-click and natural scrolling are enabled.
