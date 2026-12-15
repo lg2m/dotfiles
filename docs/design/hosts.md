@@ -52,6 +52,7 @@ The authoritative facts are in `inventory.nix`. This page adds the human context
 - Ryzen 7 7840U with Radeon 780M graphics, LUKS-encrypted ext4 root and systemd-boot.
 - The boot menu stays open for five seconds. Text mode keeps the disk unlock prompt and early boot errors visible.
 - Press `Super+Shift+N` to manage Wi-Fi locally with NetworkManager (`nmtui`), even when Rex Rune is attached to another machine.
+- Open Mullvad VPN to sign in and connect on demand. Use `mullvad status` to check the tunnel and `mullvad disconnect` to return to normal routing.
 - SSH uses `~/.ssh/ymir_ed25519` for outbound connections. Incoming SSH is key-only over Tailscale.
 - GitHub uses a separate `github_ed25519` key from sops. Keep game engines and toolchains in project flakes.
 - Three-finger horizontal swipes switch workspaces. Tap-to-click and natural scrolling are enabled.

@@ -17,6 +17,10 @@
   hardware.graphics.enable = true;
   services.power-profiles-daemon.enable = true;
   services.upower.enable = true;
+  services.mullvad-vpn = {
+    enable = true;
+    gui.enable = true;
+  };
 
   services.logind.settings.Login = {
     HandleLidSwitch = "suspend";
